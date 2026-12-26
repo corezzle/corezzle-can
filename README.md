@@ -83,6 +83,9 @@ get can                      durum, hız, mod, sayaçlar
 can stream on|off            her frame'i satır olarak akıt: CAN,<ms>,<0xID>,<ext>,<dlc>,<B0 B1 …>
 can scan [sn]                hız tarama (listen-only), bulunan kalıcı yazılır
 set can bitrate <kbps>       125|250|500|1000 (kalıcı, reboot)
+set can bitrate auto         kart hızı kendisi bulur (NarRTOS Drive)
+get phone                    telefon Wi-Fi'sinin adı, şifresi, adresi (NarRTOS Drive)
+can dtc                      kayıtlı arıza kodlarını oku: tek soru gönderir, dinlemeye döner (NarRTOS Drive)
 set can tx on|off|force      gönderimi aç (NORMAL) / kapat (LISTEN-ONLY)
 can send 0xID,b0,..,b7       tek frame
 can obd <pid> [mod]          OBD-II isteği 0x7DF → cevaplar 0x7E8-0x7EF
@@ -97,6 +100,9 @@ src/preload.js    ekran ↔ ana süreç köprüsü
 src/board.js      kartla konuşma: satır ayrıştırma, komutlar, akış
 src/fake-board.js demo modu: kartı taklit eden sahte port
 src/obd.js        OBD-II PID tablosu ve cevap çözümü
+src/arac.js       Araç sekmesi: bilinen araçların sinyal tanımları
+src/ariza.js      arıza kodu açıklamaları
+src/kalkis.js     kalkış yardımcısı: kavrama, yokuş ve geri kayma kuralları
 src/app.js        arayüz mantığı
 src/index.html    arayüz
 src/style.css     görünüm
@@ -115,6 +121,7 @@ Tamamı tek dosyada okumak için: [`docs/panel-icerik/Corezzle-CAN-Wiki.md`](doc
 
 ## Üçüncü taraf bileşenler
 
+- [PSA-RE](https://github.com/prototux/PSA-RE) (Apache-2.0): Peugeot sinyal tanımlarını karşılaştırmak için kullanıldı
 - [Electron](https://www.electronjs.org/) (MIT), Electron Forge (MIT)
 
 ## Lisans

@@ -8,6 +8,9 @@ src/preload.js    renderer ↔ main process bridge
 src/board.js      talking to the board: line parsing, commands, stream
 src/fake-board.js demo mode: fake port imitating the board
 src/obd.js        OBD-II PID table and reply decoding
+src/arac.js       Vehicle tab: signal definitions of known cars
+src/ariza.js      fault code descriptions
+src/kalkis.js     hill-start assistant: biting point, slope and roll-back rules
 src/app.js        interface logic
 src/index.html    interface
 src/style.css     styling
@@ -20,7 +23,7 @@ Talking to the board uses the browsers' **Web Serial** API; Electron provides it
 
 ## Tests
 
-`npm test` runs without hardware: stream line parsing, `get can` decoding, bitrate scan output, OBD reply decoding (rpm, speed, temperature, negative response), and that a command ends on the final `OK` rather than an intermediate notice. Ten tests.
+`npm test` runs without hardware: stream line parsing, `get can` decoding, bitrate scan output, OBD reply decoding (rpm, speed, temperature, negative response), and that a command ends on the final `OK` rather than an intermediate notice, and that transmission always closes (while another command is running, on disconnect), automatic bitrate, the vehicle display, fault codes and the hill-start assistant (with a real clutch recording). Thirty tests.
 
 ## Building installers
 
@@ -29,6 +32,7 @@ Talking to the board uses the browsers' **Web Serial** API; Electron provides it
 ## Development notes
 
 - To add an OBD PID: one line in the list in `obd.js` (PID, name, unit, decode function).
+- To add a car: one entry in the `ARACLAR` list in `arac.js` (recognition message and signals); only signals verified on the car are added.
 - If the board command format changes, the parsers in `board.js` and `fake-board.js` are updated together; the tests exercise both.
 - The app sends the board only the commands listed in this document; the board side lives in the NarRTOS Wear repository.
 

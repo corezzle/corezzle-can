@@ -14,6 +14,8 @@ Type a command and click **Send** or press Enter. Every reply line from the boar
 | `can stream on` / `off` | Stream every message instantly as a line (Live and Stream listen to this) |
 | `can scan [s]` | Bitrate scan: 500/250/125/1000, `s` seconds each, listen-only; the result is stored permanently |
 | `set can bitrate <kbps>` | Set the bitrate manually (125/250/500/1000), permanent; requires reboot |
+| `set can bitrate auto` | The board finds the bitrate itself (NarRTOS Drive only) |
+| `can dtc` | Reads stored fault codes: sends the car one question, returns to listening (NarRTOS Drive only; car stationary) |
 | `set can tx on` / `off` / `force` | Enable transmission (NORMAL) / disable (LISTEN-ONLY) / enable without verification (bench test) |
 | `can obd <pid> [mode]` | OBD-II request on 0x7DF; replies as `cevap 0x000007E8,…` lines, ending with `OK: obd bitti (N cevap)` |
 | `can send 0xID,b0,…,b7` | One raw message |

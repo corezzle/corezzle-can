@@ -18,7 +18,9 @@ Kart açılışta kalıcı bellekteki hızı kullanır (ilk kez 250 kbit/s). Ara
 
 <div style="font-size:12.5px;color:inherit;opacity:.72;text-align:center;margin:-6px 0 14px"><em>Hızı bul sonucu: yalnız 500 kbit/s’te mesaj sayıldı. Sağda kartın kendi durum satırı.</em></div>
 
-**Elle:** hızı biliyorsanız listeden seçip **Ayarla ve yeniden başlat** deyin. Kart yeniden başlar (yine ~30 sn) ve yeni hızla açılır.
+**Elle:** hızı biliyorsanız listeden seçip **Ayarla** deyin. Kart yeniden başlar (yine ~30 sn) ve yeni hızla açılır.
+
+**Sürekli otomatik:** listeden **Otomatik** seçip **Ayarla** deyin. Kart hızı kendisi bulur, başka araca takınca yeniden arar; bulunan hız üstte “500 kbit/s · otomatik” gibi görünür. Yalnız dinleyerek çalışır. NarRTOS Drive yazılımı gerekir; desteklemeyen kartta uygulama uyarır.
 
 <div style="border-left:4px solid #D9922F;background:rgba(217,146,47,.12);border-radius:0 10px 10px 0;padding:14px 18px;margin:18px 0"><div style="font-weight:800;margin-bottom:6px;color:inherit">Tarama sırasında gönderim kapalıdır</div><div style="line-height:1.6;color:inherit">Yanlış hızda tek bir mesaj bile göndermek hattı bozar; bu yüzden tarama yalnız dinler. Bulunan hızda da gönderim kendiliğinden açılmaz; Gönder sekmesinden sizin açmanız gerekir.</div></div>
 

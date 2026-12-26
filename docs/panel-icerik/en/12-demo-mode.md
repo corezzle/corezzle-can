@@ -5,7 +5,7 @@ The fake board produces the real NAR firmware's command replies in exactly the s
 | Feature | On the fake board |
 |---|---|
 | Boot bitrate | 250 kbit/s (like a real board's factory value); the fake car speaks at 500, so the table is empty at first and **Find bitrate** is needed |
-| Bus traffic | At 500 kbit/s, 0x208 and 0x348 twenty times a second (rpm and speed bytes change), 0x2F5 and 0x432 less often, plus one 29-bit ID 0x18FEF100 |
+| Bus traffic | At 500 kbit/s, 0x208 and 0x348 twenty times a second (rpm and speed bytes change), 0x2F5 and 0x432 less often, plus one 29-bit ID 0x18FEF100. Peugeot-like speed, brake, turn signal and odometer messages are also sent for the Vehicle tab |
 | Bitrate scan | Counts ~45 messages/s at 500, 0 and "errors" at the other rates |
 | Transmit lock | `tx on` is refused until a message has been seen; transmitting at the wrong bitrate makes the error counters jump (as on the real board) |
 | OBD | Answers from 0x7E8: rpm, speed, temperature and the other PIDs; "no reply" at the wrong bitrate |

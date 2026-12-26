@@ -256,7 +256,9 @@ Kart açılışta kalıcı bellekteki hızı kullanır (ilk kez 250 kbit/s). Ara
 
 <div style="font-size:12.5px;color:inherit;opacity:.72;text-align:center;margin:-6px 0 14px"><em>Hızı bul sonucu: yalnız 500 kbit/s’te mesaj sayıldı. Sağda kartın kendi durum satırı.</em></div>
 
-**Elle:** hızı biliyorsanız listeden seçip **Ayarla ve yeniden başlat** deyin. Kart yeniden başlar (yine ~30 sn) ve yeni hızla açılır.
+**Elle:** hızı biliyorsanız listeden seçip **Ayarla** deyin. Kart yeniden başlar (yine ~30 sn) ve yeni hızla açılır.
+
+**Sürekli otomatik:** listeden **Otomatik** seçip **Ayarla** deyin. Kart hızı kendisi bulur, başka araca takınca yeniden arar; bulunan hız üstte “500 kbit/s · otomatik” gibi görünür. Yalnız dinleyerek çalışır. NarRTOS Drive yazılımı gerekir; desteklemeyen kartta uygulama uyarır.
 
 <div style="border-left:4px solid #D9922F;background:rgba(217,146,47,.12);border-radius:0 10px 10px 0;padding:14px 18px;margin:18px 0"><div style="font-weight:800;margin-bottom:6px;color:inherit">Tarama sırasında gönderim kapalıdır</div><div style="line-height:1.6;color:inherit">Yanlış hızda tek bir mesaj bile göndermek hattı bozar; bu yüzden tarama yalnız dinler. Bulunan hızda da gönderim kendiliğinden açılmaz; Gönder sekmesinden sizin açmanız gerekir.</div></div>
 
@@ -304,7 +306,23 @@ Ayarlar'daki **Kart durumu**, kartın `get can` cevabını okunur biçimde göst
 - **Baytları ondalık göster:** onaltılık yerine 0–255. Bir baytın ne olduğunu tahmin ederken (örneğin 0x1C = 28 km/sa) işe yarar.
 - **Duraklat:** tabloyu dondurur, arkada sayım sürer. **Tabloyu temizle:** sayaçları sıfırlar.
 
-<div style="border-left:4px solid #12A0AD;background:rgba(18,160,173,.10);border-radius:0 10px 10px 0;padding:14px 18px;margin:18px 0"><div style="font-weight:800;margin-bottom:6px;color:inherit">Bir sinyali bulma yöntemi</div><div style="line-height:1.6;color:inherit">Gaza basıp bırakın: Canlı’da sarı yanan baytlar motor devriyle ilgili olanlardır. Fren pedalına basın: tek bir bayt değişiyorsa o bir bit sinyalidir. Bu işin standart yolu budur; kimlik tabloları üreticiye özel olduğu için uygulama bunu sizin yerinize yapamaz.</div></div>
+<div style="border-left:4px solid #12A0AD;background:rgba(18,160,173,.10);border-radius:0 10px 10px 0;padding:14px 18px;margin:18px 0"><div style="font-weight:800;margin-bottom:6px;color:inherit">Bir sinyali bulma yöntemi</div><div style="line-height:1.6;color:inherit">Gaza basıp bırakın: Canlı’da sarı yanan baytlar motor devriyle ilgili olanlardır. Fren pedalına basın: tek bir bayt değişiyorsa o bir bit sinyalidir. Bu işin standart yolu budur; kimlik tabloları üreticiye özel olduğu için uygulama bunu yalnız tanıdığı araçta (Araç sekmesi) sizin yerinize yapar.</div></div>
+
+## Araç
+
+Araç sekmesi, tanınan aracın mesajlarını adıyla gösterir: hız, motor devri, vites (1-6 yalnız giderken; araç hesaplar), debriyaj, fren, sinyaller, sürücü kapısı ve kemeri, el freni, kısa farlar, motor arıza ışığı, motor suyu sıcaklığı, yakıt, akü gerilimi ve doluluğu, kilometre ve dış sıcaklık. Göstergeler yalnız dinleyerek çalışır.
+
+**Arıza kodlarını oku** düğmesi ise araca soru gönderir: kart birkaç saniyeliğine gönderime geçer, standart OBD-II sorusunu (servis 03, kayıtlı kodlar) sorar ve yalnız dinlemeye döner. Kod silmez. Hat hızı doğrulanmadıysa, araç tanınmadıysa, hareket ediyorsa ya da el freni çekili değilse kart soruyu göndermez; hatta tek bir hata görürse hemen çekilir. NarRTOS Drive yazılımı gerekir.
+
+Araç, hatta yayınlanan üretici kodundan tanınır ya da listeden elle seçilir. Seçilen araç bağlı araca uymuyorsa değer gösterilmez. Şu an yalnız **Peugeot 208 (2013)** tanımlı; bir araçta denenerek bulundu ve açık PSA-RE listesiyle karşılaştırıldı. Başka bir Peugeot modelinde bazı değerler yanlış olabilir. Tanınmayan araçta değer gösterilmez, ham veri Canlı sekmesindedir. Mesajı 3 saniyeden uzun süre gelmeyen değer “—” olur.
+
+## Kalkış
+
+Kalkış sekmesi, debriyajın kavradığı anı motorun devrinden ve torkundan anlar ve sesle söyler: “Kavradı, ayağını orada tut”, “Biraz gaz ver”, “Şimdi el frenini indir”. Araç kayarsa “Frene bas!” der. Kartın ivme sensörü varsa yokuşun eğimini ölçer; bunun için kart araca sabitlenir ve düz yerde bir kez sıfırlanır.
+
+Telefondan da kullanılır: kart kendi Wi-Fi'sini yayınlar, telefon tarayıcıdan `http://192.168.4.1` adresini açar. Şifre bu sekmede görünür. NarRTOS Drive yazılımı ve tanınan bir araç (şu an Peugeot) gerekir.
+
+Alıştırma içindir: boş ve düz bir alanda, yanınızda deneyimli bir sürücüyle başlayın, trafikte kullanmayın. El freninin ne zaman ineceği hesapla bulunur, yokuşta henüz denenmemiştir.
 
 ## Akış
 
@@ -431,6 +449,8 @@ Komutu yazıp **Gönder** ya da Enter. Kartın her cevap satırı `[cmd]` ile ba
 | `can stream on` / `off` | Her mesajı anında satır olarak akıt (Canlı ve Akış bunu dinler) |
 | `can scan [sn]` | Hız tarama: 500/250/125/1000, her biri `sn` saniye, listen-only; bulunan kalıcı yazılır |
 | `set can bitrate <kbps>` | Hızı elle ayarla (125/250/500/1000), kalıcı; yeniden başlatma ister |
+| `set can bitrate auto` | Kart hızı kendisi bulur (yalnız NarRTOS Drive) |
+| `can dtc` | Kayıtlı arıza kodlarını okur: araca tek soru gönderir, dinlemeye döner (yalnız NarRTOS Drive; araç dururken) |
 | `set can tx on` / `off` / `force` | Gönderimi aç (NORMAL) / kapat (LISTEN-ONLY) / doğrulamasız aç (masa testi) |
 | `can obd <pid> [mod]` | OBD-II isteği 0x7DF; cevaplar `cevap 0x000007E8,…` satırlarıyla, sonunda `OK: obd bitti (N cevap)` |
 | `can send 0xID,b0,…,b7` | Tek ham mesaj |
@@ -484,7 +504,7 @@ Sahte kart gerçek NAR yazılımının komut cevaplarını birebir biçimde üre
 | Özellik | Sahte kartta |
 |---|---|
 | Açılış hızı | 250 kbit/s (gerçek kartın fabrika değeri gibi); sahte araç 500'de konuşur, bu yüzden tablo önce boştur ve **Hızı bul** gerekir |
-| Hat trafiği | 500 kbit/s'te 0x208 ve 0x348 saniyede 20 kez (devir ve hız baytları değişir), 0x2F5 ve 0x432 daha seyrek, bir de 29 bit 0x18FEF100 |
+| Hat trafiği | 500 kbit/s'te 0x208 ve 0x348 saniyede 20 kez (devir ve hız baytları değişir), 0x2F5 ve 0x432 daha seyrek, bir de 29 bit 0x18FEF100. Araç sekmesi için Peugeot'nunkilere benzer hız, fren, sinyal ve kilometre mesajları da yayınlanır |
 | Hız tarama | 500'de ~45 mesaj/sn sayar, diğer hızlarda 0 ve "hata var" |
 | Gönderim kilidi | Mesaj görülmeden `tx on` reddedilir; yanlış hızda gönderim denenirse hata sayaçları fırlar (gerçek karttaki gibi) |
 | OBD | 0x7E8'den cevap verir: devir, hız, sıcaklık ve diğer PID'ler; yanlış hızda "cevap yok" |
@@ -532,6 +552,9 @@ src/preload.js    ekran ↔ ana süreç köprüsü
 src/board.js      kartla konuşma: satır ayrıştırma, komutlar, akış
 src/fake-board.js demo modu: kartı taklit eden sahte port
 src/obd.js        OBD-II PID tablosu ve cevap çözümü
+src/arac.js       Araç sekmesi: bilinen araçların sinyal tanımları
+src/ariza.js      arıza kodu açıklamaları
+src/kalkis.js     kalkış yardımcısı: kavrama, yokuş ve geri kayma kuralları
 src/app.js        arayüz mantığı
 src/index.html    arayüz
 src/style.css     görünüm
@@ -544,7 +567,7 @@ Kartla konuşma tarayıcıların **Web Serial** arayüzüyle yapılır; Electron
 
 ## Testler
 
-`npm test` donanımsız çalışır: akış satırı ayrıştırma, `get can` çözümü, hız tarama çıktısı, OBD cevap çözümü (devir, hız, sıcaklık, olumsuz cevap), komutun ara bildirimde değil son `OK` ile bitmesi. On test.
+`npm test` donanımsız çalışır: akış satırı ayrıştırma, `get can` çözümü, hız tarama çıktısı, OBD cevap çözümü (devir, hız, sıcaklık, olumsuz cevap), komutun ara bildirimde değil son `OK` ile bitmesi, gönderimin her durumda (başka komut sürerken, ayrılırken) kapanması, otomatik hız, araç göstergesi, arıza kodları ve kalkış yardımcısı (gerçek kavrama kaydıyla). Otuz test.
 
 ## Kurulum paketi üretmek
 
@@ -553,6 +576,7 @@ Kartla konuşma tarayıcıların **Web Serial** arayüzüyle yapılır; Electron
 ## Geliştirme notları
 
 - Yeni bir OBD PID eklemek: `obd.js` içindeki listeye bir satır (PID, ad, birim, çözüm fonksiyonu).
+- Yeni bir araç eklemek: `arac.js` içindeki `ARACLAR` listesine bir kayıt (tanıma mesajı ve sinyaller); yalnız araçta doğrulanan sinyaller eklenir.
 - Kart komutlarının biçimi değişirse `board.js` içindeki çözücüler ve `fake-board.js` birlikte güncellenir; testler ikisini de sınar.
 - Uygulama kart yazılımına yalnız bu belgede listelenen komutları gönderir; kart tarafı NarRTOS Wear deposundadır.
 
@@ -778,7 +802,9 @@ At boot the board uses the bitrate from its persistent memory (250 kbit/s the fi
 
 <div style="font-size:12.5px;color:inherit;opacity:.72;text-align:center;margin:-6px 0 14px"><em>Find bitrate result: messages counted only at 500 kbit/s. On the right, the board’s own status line.</em></div>
 
-**Manual:** if you know the rate, pick it from the list and click **Set and reboot**. The board reboots (again ~30 s) and comes up at the new rate.
+**Manual:** if you know the rate, pick it from the list and click **Set**. The board reboots (again ~30 s) and comes up at the new rate.
+
+**Always automatic:** pick **Automatic** from the list and click **Set**. The board finds the rate itself and searches again when moved to another car; the detected rate appears at the top as “500 kbit/s · automatic”. It only listens. Requires the NarRTOS Drive firmware; the app warns if the board does not support it.
 
 <div style="border-left:4px solid #D9922F;background:rgba(217,146,47,.12);border-radius:0 10px 10px 0;padding:14px 18px;margin:18px 0"><div style="font-weight:800;margin-bottom:6px;color:inherit">Transmission is off during the scan</div><div style="line-height:1.6;color:inherit">Even a single message at the wrong bitrate disturbs the bus, so the scan only listens. Transmission does not switch on by itself at the detected rate either; you enable it from the Send tab.</div></div>
 
@@ -826,7 +852,23 @@ Tools at the top:
 - **Show bytes in decimal:** 0–255 instead of hex. Useful when guessing what a byte is (for example 0x1C = 28 km/h).
 - **Pause:** freezes the table, counting continues underneath. **Clear table:** resets counters.
 
-<div style="border-left:4px solid #12A0AD;background:rgba(18,160,173,.10);border-radius:0 10px 10px 0;padding:14px 18px;margin:18px 0"><div style="font-weight:800;margin-bottom:6px;color:inherit">How to find a signal</div><div style="line-height:1.6;color:inherit">Press and release the accelerator: the bytes that flash yellow in Live are the ones related to engine speed. Press the brake pedal: if a single byte changes, that is a bit signal. This is the standard way to do it; because ID tables are manufacturer-specific, the app cannot do it for you.</div></div>
+<div style="border-left:4px solid #12A0AD;background:rgba(18,160,173,.10);border-radius:0 10px 10px 0;padding:14px 18px;margin:18px 0"><div style="font-weight:800;margin-bottom:6px;color:inherit">How to find a signal</div><div style="line-height:1.6;color:inherit">Press and release the accelerator: the bytes that flash yellow in Live are the ones related to engine speed. Press the brake pedal: if a single byte changes, that is a bit signal. This is the standard way to do it; because ID tables are manufacturer-specific, the app does it for you only on a car it recognises (Vehicle tab).</div></div>
+
+## Vehicle
+
+The Vehicle tab (Araç) shows the messages of a recognised car by name: speed, engine speed, gear (1-6 only while driving; the car calculates it), clutch, brake, turn signals, driver door and seat belt, parking brake, low beams, engine warning light, coolant temperature, fuel, battery voltage and charge, odometer and outside temperature. The displays work by listening only.
+
+The **Read fault codes** button (Arıza kodlarını oku), however, sends a question to the car: for a few seconds the board switches to transmit, asks the standard OBD-II question (service 03, stored codes) and returns to listen-only. It does not clear codes. The board does not send the question if the bitrate is not confirmed, the car is not recognised, it is moving or the parking brake is off; it withdraws at the first bus error. Requires the NarRTOS Drive firmware.
+
+The car is recognised by the manufacturer code it broadcasts, or picked from the list. If the picked car does not match the connected one, no values are shown. Only **Peugeot 208 (2013)** is defined for now; the definitions were found by testing on one car and checked against the public PSA-RE list. Some values may be wrong on another Peugeot model. On an unrecognised car no values are shown; the raw data is in the Live tab. A value whose message has not arrived for more than 3 seconds becomes “—”.
+
+## Hill start
+
+The Hill start tab (Kalkış) detects the clutch biting point from engine speed and torque and speaks it: “It bites, hold your foot there”, “Give a little gas”, “Now release the parking brake”. If the car rolls it says “Brake!”. With the board's accelerometer it also measures the slope; for that, fix the board to the car and zero it once on level ground.
+
+It also works from a phone: the board broadcasts its own Wi-Fi and the phone opens `http://192.168.4.1` in the browser. The password is shown in this tab. Requires the NarRTOS Drive firmware and a recognised car (Peugeot for now).
+
+For practice only: start on empty, level ground with an experienced driver beside you, never in traffic. When to release the parking brake is calculated and has not been tried on a hill yet.
 
 ## Stream
 
@@ -955,6 +997,8 @@ Type a command and click **Send** or press Enter. Every reply line from the boar
 | `can stream on` / `off` | Stream every message instantly as a line (Live and Stream listen to this) |
 | `can scan [s]` | Bitrate scan: 500/250/125/1000, `s` seconds each, listen-only; the result is stored permanently |
 | `set can bitrate <kbps>` | Set the bitrate manually (125/250/500/1000), permanent; requires reboot |
+| `set can bitrate auto` | The board finds the bitrate itself (NarRTOS Drive only) |
+| `can dtc` | Reads stored fault codes: sends the car one question, returns to listening (NarRTOS Drive only; car stationary) |
 | `set can tx on` / `off` / `force` | Enable transmission (NORMAL) / disable (LISTEN-ONLY) / enable without verification (bench test) |
 | `can obd <pid> [mode]` | OBD-II request on 0x7DF; replies as `cevap 0x000007E8,…` lines, ending with `OK: obd bitti (N cevap)` |
 | `can send 0xID,b0,…,b7` | One raw message |
@@ -1008,7 +1052,7 @@ The fake board produces the real NAR firmware's command replies in exactly the s
 | Feature | On the fake board |
 |---|---|
 | Boot bitrate | 250 kbit/s (like a real board's factory value); the fake car speaks at 500, so the table is empty at first and **Find bitrate** is needed |
-| Bus traffic | At 500 kbit/s, 0x208 and 0x348 twenty times a second (rpm and speed bytes change), 0x2F5 and 0x432 less often, plus one 29-bit ID 0x18FEF100 |
+| Bus traffic | At 500 kbit/s, 0x208 and 0x348 twenty times a second (rpm and speed bytes change), 0x2F5 and 0x432 less often, plus one 29-bit ID 0x18FEF100. Peugeot-like speed, brake, turn signal and odometer messages are also sent for the Vehicle tab |
 | Bitrate scan | Counts ~45 messages/s at 500, 0 and "errors" at the other rates |
 | Transmit lock | `tx on` is refused until a message has been seen; transmitting at the wrong bitrate makes the error counters jump (as on the real board) |
 | OBD | Answers from 0x7E8: rpm, speed, temperature and the other PIDs; "no reply" at the wrong bitrate |
@@ -1056,6 +1100,9 @@ src/preload.js    renderer ↔ main process bridge
 src/board.js      talking to the board: line parsing, commands, stream
 src/fake-board.js demo mode: fake port imitating the board
 src/obd.js        OBD-II PID table and reply decoding
+src/arac.js       Vehicle tab: signal definitions of known cars
+src/ariza.js      fault code descriptions
+src/kalkis.js     hill-start assistant: biting point, slope and roll-back rules
 src/app.js        interface logic
 src/index.html    interface
 src/style.css     styling
@@ -1068,7 +1115,7 @@ Talking to the board uses the browsers' **Web Serial** API; Electron provides it
 
 ## Tests
 
-`npm test` runs without hardware: stream line parsing, `get can` decoding, bitrate scan output, OBD reply decoding (rpm, speed, temperature, negative response), and that a command ends on the final `OK` rather than an intermediate notice. Ten tests.
+`npm test` runs without hardware: stream line parsing, `get can` decoding, bitrate scan output, OBD reply decoding (rpm, speed, temperature, negative response), and that a command ends on the final `OK` rather than an intermediate notice, and that transmission always closes (while another command is running, on disconnect), automatic bitrate, the vehicle display, fault codes and the hill-start assistant (with a real clutch recording). Thirty tests.
 
 ## Building installers
 
@@ -1077,6 +1124,7 @@ Talking to the board uses the browsers' **Web Serial** API; Electron provides it
 ## Development notes
 
 - To add an OBD PID: one line in the list in `obd.js` (PID, name, unit, decode function).
+- To add a car: one entry in the `ARACLAR` list in `arac.js` (recognition message and signals); only signals verified on the car are added.
 - If the board command format changes, the parsers in `board.js` and `fake-board.js` are updated together; the tests exercise both.
 - The app sends the board only the commands listed in this document; the board side lives in the NarRTOS Wear repository.
 

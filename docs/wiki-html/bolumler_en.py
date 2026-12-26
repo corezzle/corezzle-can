@@ -167,7 +167,9 @@ At boot the board uses the bitrate from its persistent memory (250 kbit/s the fi
 
 {gorsel('ekran-ayarlar-hiz.png', 'Settings tab: Find bitrate result and board status', 'Find bitrate result: messages counted only at 500 kbit/s. On the right, the board’s own status line.' + UI)}
 
-**Manual:** if you know the rate, pick it from the list and click **Set and reboot**. The board reboots (again ~30 s) and comes up at the new rate.
+**Manual:** if you know the rate, pick it from the list and click **Set**. The board reboots (again ~30 s) and comes up at the new rate.
+
+**Always automatic:** pick **Automatic** from the list and click **Set**. The board finds the rate itself and searches again when moved to another car; the detected rate appears at the top as “500 kbit/s · automatic”. It only listens. Requires the NarRTOS Drive firmware; the app warns if the board does not support it.
 
 {UYARI('Transmission is off during the scan','Even a single message at the wrong bitrate disturbs the bus, so the scan only listens. Transmission does not switch on by itself at the detected rate either; you enable it from the Send tab.')}
 
@@ -209,7 +211,23 @@ Tools at the top:
 - **Show bytes in decimal:** 0–255 instead of hex. Useful when guessing what a byte is (for example 0x1C = 28 km/h).
 - **Pause:** freezes the table, counting continues underneath. **Clear table:** resets counters.
 
-{NOT('How to find a signal','Press and release the accelerator: the bytes that flash yellow in Live are the ones related to engine speed. Press the brake pedal: if a single byte changes, that is a bit signal. This is the standard way to do it; because ID tables are manufacturer-specific, the app cannot do it for you.')}
+{NOT('How to find a signal','Press and release the accelerator: the bytes that flash yellow in Live are the ones related to engine speed. Press the brake pedal: if a single byte changes, that is a bit signal. This is the standard way to do it; because ID tables are manufacturer-specific, the app does it for you only on a car it recognises (Vehicle tab).')}
+
+## Vehicle
+
+The Vehicle tab (Araç) shows the messages of a recognised car by name: speed, engine speed, gear (1-6 only while driving; the car calculates it), clutch, brake, turn signals, driver door and seat belt, parking brake, low beams, engine warning light, coolant temperature, fuel, battery voltage and charge, odometer and outside temperature. The displays work by listening only.
+
+The **Read fault codes** button (Arıza kodlarını oku), however, sends a question to the car: for a few seconds the board switches to transmit, asks the standard OBD-II question (service 03, stored codes) and returns to listen-only. It does not clear codes. The board does not send the question if the bitrate is not confirmed, the car is not recognised, it is moving or the parking brake is off; it withdraws at the first bus error. Requires the NarRTOS Drive firmware.
+
+The car is recognised by the manufacturer code it broadcasts, or picked from the list. If the picked car does not match the connected one, no values are shown. Only **Peugeot 208 (2013)** is defined for now; the definitions were found by testing on one car and checked against the public PSA-RE list. Some values may be wrong on another Peugeot model. On an unrecognised car no values are shown; the raw data is in the Live tab. A value whose message has not arrived for more than 3 seconds becomes “—”.
+
+## Hill start
+
+The Hill start tab (Kalkış) detects the clutch biting point from engine speed and torque and speaks it: “It bites, hold your foot there”, “Give a little gas”, “Now release the parking brake”. If the car rolls it says “Brake!”. With the board's accelerometer it also measures the slope; for that, fix the board to the car and zero it once on level ground.
+
+It also works from a phone: the board broadcasts its own Wi-Fi and the phone opens `http://192.168.4.1` in the browser. The password is shown in this tab. Requires the NarRTOS Drive firmware and a recognised car (Peugeot for now).
+
+For practice only: start on empty, level ground with an experienced driver beside you, never in traffic. When to release the parking brake is calculated and has not been tried on a hill yet.
 
 ## Stream
 
@@ -318,6 +336,8 @@ Type a command and click **Send** or press Enter. Every reply line from the boar
 | `can stream on` / `off` | Stream every message instantly as a line (Live and Stream listen to this) |
 | `can scan [s]` | Bitrate scan: 500/250/125/1000, `s` seconds each, listen-only; the result is stored permanently |
 | `set can bitrate <kbps>` | Set the bitrate manually (125/250/500/1000), permanent; requires reboot |
+| `set can bitrate auto` | The board finds the bitrate itself (NarRTOS Drive only) |
+| `can dtc` | Reads stored fault codes: sends the car one question, returns to listening (NarRTOS Drive only; car stationary) |
 | `set can tx on` / `off` / `force` | Enable transmission (NORMAL) / disable (LISTEN-ONLY) / enable without verification (bench test) |
 | `can obd <pid> [mode]` | OBD-II request on 0x7DF; replies as `cevap 0x000007E8,…` lines, ending with `OK: obd bitti (N cevap)` |
 | `can send 0xID,b0,…,b7` | One raw message |
@@ -363,7 +383,7 @@ The fake board produces the real NAR firmware's command replies in exactly the s
 | Feature | On the fake board |
 |---|---|
 | Boot bitrate | 250 kbit/s (like a real board's factory value); the fake car speaks at 500, so the table is empty at first and **Find bitrate** is needed |
-| Bus traffic | At 500 kbit/s, 0x208 and 0x348 twenty times a second (rpm and speed bytes change), 0x2F5 and 0x432 less often, plus one 29-bit ID 0x18FEF100 |
+| Bus traffic | At 500 kbit/s, 0x208 and 0x348 twenty times a second (rpm and speed bytes change), 0x2F5 and 0x432 less often, plus one 29-bit ID 0x18FEF100. Peugeot-like speed, brake, turn signal and odometer messages are also sent for the Vehicle tab |
 | Bitrate scan | Counts ~45 messages/s at 500, 0 and "errors" at the other rates |
 | Transmit lock | `tx on` is refused until a message has been seen; transmitting at the wrong bitrate makes the error counters jump (as on the real board) |
 | OBD | Answers from 0x7E8: rpm, speed, temperature and the other PIDs; "no reply" at the wrong bitrate |
@@ -401,6 +421,9 @@ src/preload.js    renderer ↔ main process bridge
 src/board.js      talking to the board: line parsing, commands, stream
 src/fake-board.js demo mode: fake port imitating the board
 src/obd.js        OBD-II PID table and reply decoding
+src/arac.js       Vehicle tab: signal definitions of known cars
+src/ariza.js      fault code descriptions
+src/kalkis.js     hill-start assistant: biting point, slope and roll-back rules
 src/app.js        interface logic
 src/index.html    interface
 src/style.css     styling
@@ -413,11 +436,12 @@ Talking to the board uses the browsers' **Web Serial** API; Electron provides it
 
 ## Tests
 
-`npm test` runs without hardware: stream line parsing, `get can` decoding, bitrate scan output, OBD reply decoding (rpm, speed, temperature, negative response), and that a command ends on the final `OK` rather than an intermediate notice. Ten tests.
+`npm test` runs without hardware: stream line parsing, `get can` decoding, bitrate scan output, OBD reply decoding (rpm, speed, temperature, negative response), and that a command ends on the final `OK` rather than an intermediate notice, and that transmission always closes (while another command is running, on disconnect), automatic bitrate, the vehicle display, fault codes and the hill-start assistant (with a real clutch recording). Thirty tests.
 
 ## Development notes
 
 - To add an OBD PID: one line in the list in `obd.js` (PID, name, unit, decode function).
+- To add a car: one entry in the `ARACLAR` list in `arac.js` (recognition message and signals); only signals verified on the car are added.
 - If the board command format changes, the parsers in `board.js` and `fake-board.js` are updated together; the tests exercise both.
 - The app sends the board only the commands listed in this document; the board side lives in the NarRTOS Wear repository.
 

@@ -23,7 +23,23 @@
 - **Baytları ondalık göster:** onaltılık yerine 0–255. Bir baytın ne olduğunu tahmin ederken (örneğin 0x1C = 28 km/sa) işe yarar.
 - **Duraklat:** tabloyu dondurur, arkada sayım sürer. **Tabloyu temizle:** sayaçları sıfırlar.
 
-<div style="border-left:4px solid #12A0AD;background:rgba(18,160,173,.10);border-radius:0 10px 10px 0;padding:14px 18px;margin:18px 0"><div style="font-weight:800;margin-bottom:6px;color:inherit">Bir sinyali bulma yöntemi</div><div style="line-height:1.6;color:inherit">Gaza basıp bırakın: Canlı’da sarı yanan baytlar motor devriyle ilgili olanlardır. Fren pedalına basın: tek bir bayt değişiyorsa o bir bit sinyalidir. Bu işin standart yolu budur; kimlik tabloları üreticiye özel olduğu için uygulama bunu sizin yerinize yapamaz.</div></div>
+<div style="border-left:4px solid #12A0AD;background:rgba(18,160,173,.10);border-radius:0 10px 10px 0;padding:14px 18px;margin:18px 0"><div style="font-weight:800;margin-bottom:6px;color:inherit">Bir sinyali bulma yöntemi</div><div style="line-height:1.6;color:inherit">Gaza basıp bırakın: Canlı’da sarı yanan baytlar motor devriyle ilgili olanlardır. Fren pedalına basın: tek bir bayt değişiyorsa o bir bit sinyalidir. Bu işin standart yolu budur; kimlik tabloları üreticiye özel olduğu için uygulama bunu yalnız tanıdığı araçta (Araç sekmesi) sizin yerinize yapar.</div></div>
+
+## Araç
+
+Araç sekmesi, tanınan aracın mesajlarını adıyla gösterir: hız, motor devri, vites (1-6 yalnız giderken; araç hesaplar), debriyaj, fren, sinyaller, sürücü kapısı ve kemeri, el freni, kısa farlar, motor arıza ışığı, motor suyu sıcaklığı, yakıt, akü gerilimi ve doluluğu, kilometre ve dış sıcaklık. Göstergeler yalnız dinleyerek çalışır.
+
+**Arıza kodlarını oku** düğmesi ise araca soru gönderir: kart birkaç saniyeliğine gönderime geçer, standart OBD-II sorusunu (servis 03, kayıtlı kodlar) sorar ve yalnız dinlemeye döner. Kod silmez. Hat hızı doğrulanmadıysa, araç tanınmadıysa, hareket ediyorsa ya da el freni çekili değilse kart soruyu göndermez; hatta tek bir hata görürse hemen çekilir. NarRTOS Drive yazılımı gerekir.
+
+Araç, hatta yayınlanan üretici kodundan tanınır ya da listeden elle seçilir. Seçilen araç bağlı araca uymuyorsa değer gösterilmez. Şu an yalnız **Peugeot 208 (2013)** tanımlı; bir araçta denenerek bulundu ve açık PSA-RE listesiyle karşılaştırıldı. Başka bir Peugeot modelinde bazı değerler yanlış olabilir. Tanınmayan araçta değer gösterilmez, ham veri Canlı sekmesindedir. Mesajı 3 saniyeden uzun süre gelmeyen değer “—” olur.
+
+## Kalkış
+
+Kalkış sekmesi, debriyajın kavradığı anı motorun devrinden ve torkundan anlar ve sesle söyler: “Kavradı, ayağını orada tut”, “Biraz gaz ver”, “Şimdi el frenini indir”. Araç kayarsa “Frene bas!” der. Kartın ivme sensörü varsa yokuşun eğimini ölçer; bunun için kart araca sabitlenir ve düz yerde bir kez sıfırlanır.
+
+Telefondan da kullanılır: kart kendi Wi-Fi'sini yayınlar, telefon tarayıcıdan `http://192.168.4.1` adresini açar. Şifre bu sekmede görünür. NarRTOS Drive yazılımı ve tanınan bir araç (şu an Peugeot) gerekir.
+
+Alıştırma içindir: boş ve düz bir alanda, yanınızda deneyimli bir sürücüyle başlayın, trafikte kullanmayın. El freninin ne zaman ineceği hesapla bulunur, yokuşta henüz denenmemiştir.
 
 ## Akış
 

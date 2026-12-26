@@ -40,6 +40,8 @@
 </div>
 <nav class="sekmeler">
   <button data-sekme="canli" class="aktif">Canlı</button>
+  <button data-sekme="arac">Araç</button>
+  <button data-sekme="kalkis">Kalkış</button>
   <button data-sekme="akis">Akış</button>
   <button data-sekme="gonder">Gönder</button>
   <button data-sekme="kayit">Kayıt</button>
@@ -64,6 +66,37 @@
       </table>
       <p class="bos" id="canli-bos">Henüz frame yok. Bağlanın; hat canlıysa kimlikler burada akar. Frame gelmiyorsa <b>Ayarlar → Hızı bul</b>.</p>
     </div>
+  </section>
+
+  <!-- ARAÇ: bilinen aracın sinyalleri adıyla (arac.js) -->
+  <section id="sekme-arac" class="sekme">
+    <div class="arac"><label>Araç: <select id="arac-sec"><option value="oto">Otomatik tanı</option></select></label><span class="not">Listede yalnız denenmiş araçlar var.</span></div>
+    <div id="gosterge" class="gosterge"></div>
+    <p class="not" id="arac-not"></p>
+    <div class="kart">
+      <h3>Arıza kodları</h3>
+      <p class="not">Motor arıza ışığının nedenini okur. Kart bunun için araca <b>soru gönderir</b>, birkaç saniye sonra yalnız dinlemeye döner. Kod silmez. Araç dururken, el freni çekiliyken ve kontak açıkken çalışır.</p>
+      <div class="satir"><button id="b-ariza">Arıza kodlarını oku</button><span id="ariza-durum" class="not"></span></div>
+      <table id="t-ariza" hidden><thead><tr><th>Kod</th><th>Anlamı</th><th>Bildiren</th></tr></thead><tbody></tbody></table>
+    </div>
+  </section>
+
+  <!-- KALKIŞ: debriyaj kavrama noktasını sesle öğretir (kalkis.js) -->
+  <section id="sekme-kalkis" class="sekme">
+    <div class="kart">
+      <h3>Kalkış yardımcısı</h3>
+      <p class="not">Debriyajın <b>kavradığı anı</b> motorun devrinden ve torkundan anlar, sesle söyler. Ekrana bakmanız gerekmez. Kart yalnız dinler, araca karışmaz.</p>
+      <div class="satir"><button id="b-kalkis" class="birincil">Başlat</button><button id="b-kalkis-ses">Sesi dene</button><button id="b-duz">Araç düz yerde: eğimi sıfırla</button><span id="kalkis-ses" class="not"></span></div>
+      <div id="kalkis-durum" class="kalkis-durum">Kapalı</div>
+      <p class="not" id="kalkis-deger"></p>
+    </div>
+    <div class="kart">
+      <h3>Telefondan kullan</h3>
+      <p class="not">Kart kendi Wi-Fi'sini yayınlar, uygulama kurmak gerekmez. Telefonun Wi-Fi listesinden kartı seçin, şifreyi bir kez yazın, tarayıcıda adresi açın. Ses telefondan çıkar; karta besleme yeter, Mac gerekmez.</p>
+      <div class="satir"><button id="b-telefon">Wi-Fi bilgisini göster</button></div>
+      <pre id="telefon" class="log kisa" hidden></pre>
+    </div>
+    <div class="kart uyari-kart"><h3>Önce bunu okuyun</h3><p class="not" style="color:inherit">Alıştırma içindir. Boş ve düz bir alanda, yanınızda deneyimli bir sürücüyle başlayın; trafikte kullanmayın. Ses geç kalabilir ya da yanılabilir: aracı her zaman siz yönetin, şüphede debriyaja ve frene basın. Öğreten kişi bilgisayarla ilgilensin, sürücü yola baksın.</p></div>
   </section>
 
   <!-- AKIŞ: ham satırlar -->
@@ -136,11 +169,11 @@
     <div class="iki">
       <div class="kart">
         <h3>Hat hızı</h3>
-        <p class="not">Hız bilinmiyorsa <b>Hızı bul</b>: kart 500/250/125/1000 kbit/s'i sırayla, hatta görünmeden dinler; frame gelen hızı seçip kalıcı kaydeder (~20 sn).</p>
+        <p class="not">Hız bilinmiyorsa <b>Hızı bul</b>: kart 500/250/125/1000 kbit/s'i sırayla, hatta görünmeden dinler; frame gelen hızı seçip kalıcı kaydeder (~20 sn). <b>Otomatik</b> seçiliyken kart hızı kendisi bulur, başka araca takınca yeniden arar (NarRTOS Drive yazılımı gerekir).</p>
         <div class="satir"><button id="b-tara" class="birincil">Hızı bul</button><span id="tara-sonuc" class="not"></span></div>
         <div class="satir">
-          <label>Elle: <select id="hiz-sec"><option>125</option><option>250</option><option selected>500</option><option>1000</option></select> kbit/s</label>
-          <button id="b-hiz">Ayarla ve yeniden başlat</button>
+          <label>Hız: <select id="hiz-sec"><option>125</option><option>250</option><option selected>500</option><option>1000</option><option value="auto">Otomatik</option></select> kbit/s</label>
+          <button id="b-hiz">Ayarla</button>
         </div>
       </div>
       <div class="kart">
@@ -179,6 +212,9 @@
 <script src="board.js"></script>
 <script src="fake-board.js"></script>
 <script src="obd.js"></script>
+<script src="arac.js"></script>
+<script src="kalkis.js"></script>
+<script src="ariza.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

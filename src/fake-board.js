@@ -11,7 +11,7 @@
 
   class SahtePort {
     constructor() {
-      this.kbps = 250; this.txOn = false; this.stream = false; this.rx = 0; this.tabloSayac = {};
+      this.kbps = 250; this.oto = false; this.araniyor = false; this.txOn = false; this.stream = false; this.rx = 0; this.tabloSayac = {};
       this.hata = { txErr: 0, busErr: 0, txFailed: 0 };
       this.ms = 0; this.devir = 820; this.hiz = 0; this.zamanlayici = null; this.acik = false;
       this._kuyruk = []; this._bekleyen = null;
@@ -30,7 +30,7 @@
       clearInterval(this.zamanlayici);
       this.zamanlayici = setInterval(() => this._tik(), 50);
     }
-    _emit(s) { this._kuyruk.push(this._enc.encode(s)); if (this._bekleyen) { const c = this._bekleyen; this._bekleyen = null; this._cek(c); } }
+    _emit(s) { if (!this.acik) return; this._kuyruk.push(this._enc.encode(s)); if (this._bekleyen) { const c = this._bekleyen; this._bekleyen = null; this._cek(c); } }
     _cek(ctrl) { if (this._kuyruk.length) ctrl.enqueue(this._kuyruk.shift()); else this._bekleyen = ctrl; }
     _yaz(parca) {
       this._giris += this._dec.decode(parca);
@@ -44,16 +44,27 @@
       // sürüş benzetimi: devir ve hız yavaşça dalgalanır
       this.devir += (Math.random() - 0.5) * 120; this.devir = Math.max(750, Math.min(3200, this.devir));
       this.hiz += (Math.random() - 0.48) * 2; this.hiz = Math.max(0, Math.min(120, this.hiz));
-      const rpmRaw = Math.round(this.devir * 4), hizRaw = Math.round(this.hiz);
+      const rpmRaw = Math.round(this.devir * 8), hizRaw = Math.round(this.hiz), hizYuz = Math.round(this.hiz * 100);
+      const sn = this.ms / 1000 % 20, fren = sn >= 4 && sn < 7, sol = sn >= 9 && sn < 12, sag = sn >= 14 && sn < 17;   // Araç sekmesi demoda da canlı görünsün
       const frames = [
-        [0x208, [rpmRaw >> 8 & 0xff, rpmRaw & 0xff, 0x32, 0x00, Math.round(this.devir / 40), 0x32, 0x32, 0x32]],
-        [0x348, [0x00, hizRaw, 0x36, 0x39, 0x01, 0x03, 0x66, 0x00]],
+        [0x208, [rpmRaw >> 8 & 0xff, rpmRaw & 0xff, 0x32, 0x00, fren ? 0x4E : 0x4C, 0x32, 0x32, 0x32]],
+        [0x348, [this.hiz < 5 ? 0x00 : Math.min(5, 1 + Math.floor(this.hiz / 18)) << 4, hizRaw, 0x36, 0x39, 0x01, 0x03, 0x66, 0x00]],
         [0x2F5, [0xAD, 0x00, 0x00, 0x00, 0x02, 0x00, 0x11]],
         [0x432, [0x81, 0x1D, 0x48, 0x1E, 0x00, 0x0D, 0x01, (this.ms / 1000 | 0) & 0xff]],
+        [0x38D, [hizYuz >> 8 & 0xff, hizYuz & 0xff, 0x52, 0x5C, 0xAF, 0x5A, 0x07]],
+        [0x452, [(sol ? 0x20 : 0) | (sag ? 0x10 : 0), 0x00, 0x00, 0x03, 0x00]],
+        [0x412, [fren ? 0x30 : 0x10, 0x00, 0x00, 0x00, 0x04, 0x6F, 0x00, 0x00]],
+        [0x488, [0x7B, 0x00, 0x00, 0x80, 0x18, 0x6F, 0xFF, 0x3C]],
+        [0x612, [0x00, 0x22 | (sol ? 0x80 : 0) | (sag ? 0x40 : 0), 0x01, 0x40, 0x02, 0xB4, 0x04, 0x10]],
+        [0x572, [0xA9, 0x80, 0x6E, 0xC0, 0x81, 0x00, 0x00, 0x00]],
+        [0x592, [0x58, 0x66, 0x00, 0x2D, 0xE4, 0x10, 0x05, 0x51]],
+        [0x4D2, [0x56, 0x46, 0x33]],
+        [0x5B2, [0x00, 0x00, 0x78, 0x80, 0x00, 0x00, 0x00, 0x00]],
+        [0x552, [0x00, 0x00, 0x00, 0x00, 0x00, 0x30, 0x39, 0x00]],
         [0x18FEF100, [0x00, hizRaw, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]],
       ];
       // her 50 ms'de 0x208 ve 0x348 (20 Hz), diğerleri seyrek
-      const sec = [frames[0], frames[1]]; if (this.ms % 200 === 0) sec.push(frames[2], frames[3]); if (this.ms % 1000 === 0) sec.push(frames[4]);
+      const sec = [frames[0], frames[1]]; if (this.ms % 200 === 0) sec.push(...frames.slice(2, 11)); if (this.ms % 1000 === 0) sec.push(...frames.slice(11));
       for (const [id, d] of sec) this._frame(id, d);
     }
     _frame(id, d) {
@@ -62,16 +73,19 @@
     }
     _durum() {
       const kimlik = Object.keys(this.tabloSayac).length;
-      this._emit(`[cmd] OK: can bitrate=${this.kbps} kbps twai=running mod=${this.txOn ? 'NORMAL(tx on)' : 'LISTEN-ONLY'} rx_total=${this.rx} distinct=${kimlik}/96 dropped=0 stream=${this.stream ? 'on' : 'off'}\n`);
+      this._emit(`[cmd] OK: can bitrate=${this.kbps} kbps twai=running mod=${this.txOn ? 'NORMAL(tx on)' : 'LISTEN-ONLY'} rx_total=${this.rx} distinct=${kimlik}/96 dropped=0 stream=${this.stream ? 'on' : 'off'} hiz=${!this.oto ? 'sabit' : this.araniyor ? 'araniyor' : 'otomatik'}\n`);
       this._emit(`[cmd]     hata: tx_err=${this.hata.txErr} rx_err=0 tx_failed=${this.hata.txFailed} rx_missed=0 bus_err=${this.hata.busErr} arb_lost=0 tx_kuyruk=0${this.hata.txErr >= 128 ? '  -> ACK YOK: transceiver/kablo/hiz' : ''}\n`);
     }
     _komut(s) {
       const p = s.split(/\s+/); const k = p[0].toLowerCase();
       const ok = t => this._emit('[cmd] OK: ' + t + '\n'), err = t => this._emit('[cmd] ERR: ' + t + '\n');
       if (k === 'get' && p[1] === 'can') return this._durum();
+      if (k === 'get' && p[1] === 'phone') return ok('phone=on wifi=Corezzle-CAN-DEMO sifre=demo-sifre adres=http://192.168.4.1 bagli=0');
       if (k === 'help') return ok('sahte kart: get can | can stream|scan|obd|send|dump|clear|stats | set can bitrate|tx | reboot');
       if (k === 'reboot') { ok('rebooting...'); this.txOn = false; this.stream = false; this.rx = 0; this.tabloSayac = {}; clearInterval(this.zamanlayici); setTimeout(() => this._acilis(), 1500); return; }
-      if (k === 'set' && p[1] === 'can' && p[2] === 'bitrate') { const v = +p[3]; if (![125, 250, 500, 1000].includes(v)) return err('desteklenen hizlar 125/250/500/1000'); this.kbps = v; return ok(`can bitrate=${v} kbps (kalici, reboot gerekli)`); }
+      if (k === 'set' && p[1] === 'can' && p[2] === 'bitrate') {
+        if (p[3] === 'auto') { this.oto = this.araniyor = true; setTimeout(() => { if (this.oto) { this.kbps = HAT_HIZI; this.araniyor = false; } }, 1500); return ok('can bitrate=auto (hemen etkili)'); }
+        const v = +p[3]; if (![125, 250, 500, 1000].includes(v)) return err('desteklenen hizlar 125/250/500/1000'); this.kbps = v; this.oto = this.araniyor = false; return ok(`can bitrate=${v} kbps (kalici, reboot gerekli)`); }
       if (k === 'set' && p[1] === 'can' && p[2] === 'tx') {
         const v = (p[3] || '').toLowerCase();
         if (v === 'off') { this.txOn = false; return ok('can tx=off (LISTEN-ONLY: hatta gorunmez)'); }
@@ -100,6 +114,12 @@
             void eski;
           };
           setTimeout(adim, 300); return;
+        }
+        if (alt === 'dtc') {
+          if (this.kbps !== HAT_HIZI) return err('can dtc: hat sessiz ya da hatalı, soru gönderilmedi (gonderilen=0 mod=LISTEN-ONLY)');
+          this._emit('[cmd] .. arıza kodları soruluyor (0x7DF, servis 03)...\n');
+          setTimeout(() => { this._emit('[cmd]   dtc 0x7E8 P0420\n[cmd]   dtc 0x7E8 P1351\n'); ok('can dtc cevap=1 kod=2 gonderilen=1 mod=LISTEN-ONLY'); }, 800);
+          return;
         }
         if (alt === 'send') {
           if (!this.txOn) return err('gonderim kapali (listen-only). Once: set can tx on');

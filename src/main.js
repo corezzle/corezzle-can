@@ -11,6 +11,8 @@ if (require('electron-squirrel-startup')) app.quit();
 let pencere = null;
 let seriSecimGeri = null;          // select-serial-port cevabı (ekranın seçimi gelene kadar bekler)
 const kaydedilenler = new Set();
+let cikiliyor = false;             // Cmd+Q / Çık: pencere kapanınca uygulama da kapanır
+let kapanisBitir = null;           // ekran kartı kilitleyip portu bırakınca çağrılır
 
 function pencereAc() {
   pencere = new BrowserWindow({
@@ -40,12 +42,28 @@ function pencereAc() {
 
   pencere.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
   pencere.loadFile(path.join(__dirname, 'index.html'));
+  // Pencere kapanmadan önce ekran kartta gönderimi kapatır (set can tx off); ekran cevap vermezse 8 sn sonra yine kapanır.
+  pencere.on('close', olay => {
+    if (pencere.webContents.isCrashed()) return;
+    olay.preventDefault();
+    if (kapanisBitir) return;
+    const zaman = setTimeout(() => kapanisBitir(false), 8000);
+    kapanisBitir = async uyar => {
+      clearTimeout(zaman);
+      if (uyar) await dialog.showMessageBox(pencere, { type: 'warning', message: 'Kart gönderimin kapandığını onaylamadı', detail: 'Kart hatta hâlâ gönderim yapabilir. Kartın USB kablosunu çekin.' });
+      kapanisBitir = null;
+      pencere.destroy();
+      if (cikiliyor) app.quit();
+    };
+    pencere.webContents.send('kapaniyor');
+  });
   pencere.on('closed', () => { pencere = null; });
 }
 
 ipcMain.handle('seri-sec', (_o, portId) => {
   if (seriSecimGeri) { seriSecimGeri(portId || ''); seriSecimGeri = null; }
 });
+ipcMain.on('kapanis-hazir', (_o, uyar) => { if (kapanisBitir) kapanisBitir(!!uyar); });
 ipcMain.handle('bilgi', () => ({ surum: app.getVersion(), platform: process.platform }));
 
 // Kayıt/dışa aktarım: kullanıcı yeri seçer (varsayılan İndirilenler).
@@ -71,4 +89,5 @@ app.whenReady().then(() => {
   pencereAc();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) pencereAc(); });
 });
+app.on('before-quit', () => { cikiliyor = true; });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });

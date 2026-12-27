@@ -7,5 +7,6 @@ contextBridge.exposeInMainWorld('canUygulama', {
   seriSec: portId => ipcRenderer.invoke('seri-sec', portId),
   seriListesi: geri => ipcRenderer.on('seri-liste', (_o, liste) => geri(liste)),
   kaydet: (ad, veri) => ipcRenderer.invoke('kaydet', ad, veri),
+  kapanirken: is => ipcRenderer.on('kapaniyor', async () => { let uyar = false; try { uyar = await is(); } finally { ipcRenderer.send('kapanis-hazir', uyar); } }),
   goster: yol => ipcRenderer.invoke('goster', yol),
 });

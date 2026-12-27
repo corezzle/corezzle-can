@@ -5,7 +5,7 @@ Sahte kart gerçek NAR yazılımının komut cevaplarını birebir biçimde üre
 | Özellik | Sahte kartta |
 |---|---|
 | Açılış hızı | 250 kbit/s (gerçek kartın fabrika değeri gibi); sahte araç 500'de konuşur, bu yüzden tablo önce boştur ve **Hızı bul** gerekir |
-| Hat trafiği | 500 kbit/s'te 0x208 ve 0x348 saniyede 20 kez (devir ve hız baytları değişir), 0x2F5 ve 0x432 daha seyrek, bir de 29 bit 0x18FEF100 |
+| Hat trafiği | 500 kbit/s'te 0x208 ve 0x348 saniyede 20 kez (devir ve hız baytları değişir), 0x2F5 ve 0x432 daha seyrek, bir de 29 bit 0x18FEF100. Araç sekmesi için Peugeot'nunkilere benzer hız, fren, sinyal ve kilometre mesajları da yayınlanır |
 | Hız tarama | 500'de ~45 mesaj/sn sayar, diğer hızlarda 0 ve "hata var" |
 | Gönderim kilidi | Mesaj görülmeden `tx on` reddedilir; yanlış hızda gönderim denenirse hata sayaçları fırlar (gerçek karttaki gibi) |
 | OBD | 0x7E8'den cevap verir: devir, hız, sıcaklık ve diğer PID'ler; yanlış hızda "cevap yok" |

@@ -5,9 +5,9 @@
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
-  const K = window.KART, OBD = window.OBD;
+  const K = window.KART, OBD = window.OBD, ARAC = window.ARAC, ARIZA = window.ARIZA, KALKIS = window.KALKIS;
   // Electron dışında (tarayıcıda görünüm geliştirme) köprü yoktur; sessiz bir yedek kullanılır.
-  const API = window.canUygulama || { platform: 'web', bilgi: async () => ({ surum: 'dev' }), seriListesi() {}, seriSec() {}, kaydet: async () => null, goster() {} };
+  const API = window.canUygulama || { platform: 'web', bilgi: async () => ({ surum: 'dev' }), seriListesi() {}, seriSec() {}, kaydet: async () => null, goster() {}, kapanirken() {} };
 
   const kart = new K.Kart();
   const tablo = new Map();          // anahtar "id/ext" → { id, ext, dlc, data, onceki, sayi, son, hz, pencere:[] }
@@ -15,9 +15,11 @@
   let akisSatir = [], akisKirli = false;
   let kayit = null;                 // { bas, satirlar:[] }
   let rxToplam = 0, fpsSayac = 0, fps = 0;
-  let durumSon = null;
+  let durumSon = null, durumSayac = 0, hizSecSon = null;
   let obdTekrar = null, gTekrar = null;
   let seriCevap = null;
+  let ivme = null, ivmeAn = 0, ivmeTopla = null;   // kartın ivme sensörü (g)
+  let kalkis = null;                // açıkken { k: Kalkis, arac, deger }
 
   /* ── küçük yardımcılar ───────────────────────────────────────── */
   const hex2 = b => b.toString(16).toUpperCase().padStart(2, '0');
@@ -63,27 +65,40 @@
       await kart.bagla(port);
       $('r-baglanti').textContent = hazirPort ? 'demo (sahte kart)' : 'bağlı'; $('r-baglanti').classList.add('ok');
       $('b-bagla').hidden = true; $('b-demo').hidden = true; $('b-ayir').hidden = false;
-      const d = await kart.hazirBekle();
+      let d = await kart.hazirBekle();
+      if (d.txAcik) { await kart.txKapat(); d = await kart.durum(); }   // önceki oturumdan açık kalmış: her bağlantı kilitli başlar
       durumGoster(d);
       await kart.akis(true);
-      mesaj(`${hazirPort ? 'demo' : 'bağlandı'}: ${d.kbps} kbit/s, ${d.txAcik ? 'gönderim açık' : 'listen-only'}`);
-      if (!d.rxTotal) setTimeout(() => { if (kart.bagli && !rxToplam) mesaj('frame gelmiyor: kontak açık mı? Hız doğru mu? Ayarlar → Hızı bul', true); }, 6000);
+      mesaj(`${hazirPort ? 'demo' : 'bağlandı'}: ${d.araniyor ? 'hız aranıyor' : d.kbps + ' kbit/s'}, ${d.txAcik ? 'gönderim açık' : 'listen-only'}`);
+      if (!d.rxTotal) setTimeout(() => { if (kart.bagli && !rxToplam) mesaj(durumSon && durumSon.otoHiz ? 'frame gelmiyor: kontak açık mı? Kart hızı otomatik arıyor' : 'frame gelmiyor: kontak açık mı? Hız doğru mu? Ayarlar → Hızı bul', true); }, 6000);
     } catch (e) {
       mesaj('bağlanamadı: ' + e.message, true);
       await ayir(true);
     } finally { $('b-bagla').disabled = false; $('b-demo').disabled = false; }
   }
+  /** Kartın modu bilinmiyor: ekran "gönderim açık" demeyi bırakır, yeni durum gelene dek gönderim kabul edilmez. */
+  function modSifirla() {
+    kalkisKapat('Kart bağlantısı kesildi');
+    durumSon = null; hizSecSon = null;
+    $('r-hiz').textContent = '—';
+    $('r-mod').textContent = '—'; $('r-mod').classList.remove('tx');
+    $('tx-kapali').hidden = false; $('tx-acik').hidden = true;
+  }
   async function ayir(sessiz) {
     tekrarDurdur();
-    await kart.kapat();
+    const txAcikti = !!(durumSon && durumSon.txAcik);
+    const txKapandi = await kart.kapat();
+    modSifirla();
     $('r-baglanti').textContent = 'bağlı değil'; $('r-baglanti').classList.remove('ok');
     $('b-bagla').hidden = false; $('b-demo').hidden = false; $('b-ayir').hidden = true;
-    if (!sessiz) mesaj('ayrıldı');
+    if (txAcikti && !txKapandi) mesaj('ayrıldı, ama kart gönderimin kapandığını onaylamadı: kartın USB kablosunu çekin', true);
+    else if (!sessiz) mesaj('ayrıldı');
+    return txAcikti && !txKapandi;
   }
   $('b-bagla').onclick = () => bagla(null);
   $('b-demo').onclick = () => bagla(new window.SAHTE_KART.SahtePort());
   $('b-ayir').onclick = () => ayir(false);
-  kart.onKopma = () => { tekrarDurdur(); $('r-baglanti').textContent = 'kart koptu'; $('r-baglanti').classList.remove('ok'); $('b-bagla').hidden = false; $('b-demo').hidden = false; $('b-ayir').hidden = true; mesaj('USB bağlantısı koptu', true); };
+  kart.onKopma = () => { tekrarDurdur(); modSifirla(); $('r-baglanti').textContent = 'kart koptu'; $('r-baglanti').classList.remove('ok'); $('b-bagla').hidden = false; $('b-demo').hidden = false; $('b-ayir').hidden = true; mesaj('USB bağlantısı koptu', true); };
 
   /* ── gelen frame'ler ─────────────────────────────────────────── */
   kart.onFrame = f => {
@@ -93,9 +108,10 @@
     if (!s) { s = { id: f.id, ext: f.ext, dlc: f.dlc, data: f.data, onceki: null, sayi: 0, son: an, pencere: [], hz: 0, degisti: false }; tablo.set(anahtar, s); }
     const degisti = s.sayi > 0 && (s.data.length !== f.data.length || s.data.some((b, i) => b !== f.data[i]));
     if (degisti) { s.onceki = s.data; degistiOnce.add(anahtar); s.degisti = true; }
-    s.data = f.data; s.dlc = f.dlc; s.sayi++; s.son = an;
+    s.data = f.data; s.dlc = f.dlc; s.sayi++; s.son = an; s.alindi = Date.now();
     s.pencere.push(an); while (s.pencere.length && an - s.pencere[0] > 2000) s.pencere.shift();
     s.hz = s.pencere.length / 2;
+    if (kalkis) kalkisAdim(f);
     if (!akisDuraklat) {
       akisSatir.push(`${String(an).padStart(8)}  ${idYaz(f.id, f.ext).padEnd(10)} ${f.ext ? 'E' : 'S'} ${f.dlc}  ${f.data.map(hex2).join(' ')}`);
       if (akisSatir.length > 2000) akisSatir.splice(0, akisSatir.length - 2000);
@@ -111,11 +127,19 @@
   setInterval(() => {
     $('s-rx').textContent = rxToplam; $('s-kimlik').textContent = tablo.size; $('s-fps').textContent = fps;
     if (!duraklat) tabloCiz();
+    if ($('sekme-arac').classList.contains('aktif')) aracCiz();
+    if (kalkis && kalkis.an && Date.now() - kalkis.an > 1000) { kalkisKapat('Araçtan veri kesildi. Yönlendirme durdu.'); soyle('Bağlantı koptu. Yönlendirme durdu.'); }
+    if (kalkis && kalkis.deger && $('sekme-kalkis').classList.contains('aktif')) { const d = kalkis.deger, y = (x, n) => x === null ? '—' : x.toFixed(n || 0); $('kalkis-deger').textContent = `devir ${y(d.devir)}   tork ${y(d.tork)} Nm   gaz %${y(d.gaz)}   hız ${y(d.hiz)} km/sa   eğim ${egimYazi()}   debriyaj ${d.debriyaj ? 'basılı' : 'serbest'}   el freni ${d.elfreni ? 'çekili' : 'bırakılmış'}`; }
     if (akisKirli && !akisDuraklat) { akisKirli = false; const a = $('akis'); const altta = a.scrollTop + a.clientHeight >= a.scrollHeight - 30; a.textContent = akisSatir.join('\n'); if (altta) a.scrollTop = a.scrollHeight; }
     if (kayit) { $('kayit-durum').textContent = `kayıt sürüyor: ${kayit.satirlar.length} frame, ${((Date.now() - kayit.bas) / 1000).toFixed(0)} sn`; }
   }, 100);
   setInterval(() => { fps = fpsSayac; fpsSayac = 0; }, 1000);
-  setInterval(async () => { if (kart.bagli && !kart._bekleyen) { try { durumGoster(await kart.durum()); } catch (_) {} } }, 5000);
+  // 5 sn'de bir; kart hızı kendisi ararken her saniye (bulunan hız hemen görünsün).
+  setInterval(async () => {
+    durumSayac++;
+    if (!(durumSon && durumSon.araniyor) && durumSayac % 5) return;
+    if (kart.bagli && !kart._bekleyen) { try { durumGoster(await kart.durum()); } catch (_) {} }
+  }, 1000);
 
   function tabloCiz() {
     const tb = $('t-canli').querySelector('tbody');
@@ -136,6 +160,114 @@
     for (const s of tablo.values()) s.degisti = false;
     void simdi;
   }
+  /* ── araç göstergesi ─────────────────────────────────────────── */
+  let aracSon;                      // ekrana kurulmuş araç tanımı
+  let aracSecim = 'oto';
+  try { const s = localStorage.getItem('arac_v1'); if (ARAC.ARACLAR.some(a => a.kod === s)) aracSecim = s; } catch (_) {}
+  for (const a of ARAC.ARACLAR) { const o = document.createElement('option'); o.value = a.kod; o.textContent = a.ad; $('arac-sec').appendChild(o); }
+  $('arac-sec').value = aracSecim;
+  $('arac-sec').onchange = e => { aracSecim = e.target.value; try { localStorage.setItem('arac_v1', aracSecim); } catch (_) {} if (kalkis) kalkisKapat('Araç değişti, yeniden başlatın'); };
+  function aracCiz() {
+    const simdi = Date.now();
+    const { arac, degerler, uymuyor } = ARAC.aracOku(id => tablo.get(id + '/0'), simdi, aracSecim);
+    const kap = $('gosterge');
+    if (arac !== aracSon) {
+      aracSon = arac; kap.textContent = '';
+      for (const s of arac ? arac.sinyaller : []) {
+        const k = document.createElement('div'); k.className = 'kart';
+        k.innerHTML = '<small></small><div class="deger"><b></b> <span></span></div>';
+        k.querySelector('small').textContent = s.ad; k.querySelector('span').textContent = s.birim || '';
+        kap.appendChild(k);
+      }
+    }
+    degerler.forEach((d, i) => { const k = kap.children[i]; k.classList.toggle('aktif', d.aktif); const b = k.querySelector('b'); if (b.textContent !== d.metin) b.textContent = d.metin; });
+    const veriVar = [...tablo.values()].some(s => simdi - s.alindi < 2000);
+    const not = uymuyor ? 'Seçtiğiniz araç bağlı araca uymuyor: başka bir üretici kodu görüldü. Otomatik tanı\'yı seçin.'
+      : arac ? `${aracSecim === 'oto' ? `${arac.marka} olarak tanındı, ${arac.ad} tanımları kullanılıyor.` : `${arac.ad} seçili.`} Tanımlar tek bir araçta bulundu; başka modelde yanlış olabilir, aracın kendi göstergesinin yerini tutmaz.`
+      : veriVar ? 'Bu aracın mesajları henüz tanımlı değil. Ham veriyi Canlı sekmesinde görebilirsiniz.'
+      : 'Araçtan veri gelmiyor. Karta bağlanın ve kontağı açın.';
+    if ($('arac-not').textContent !== not) $('arac-not').textContent = not;
+  }
+  /* ── kalkış yardımcısı ───────────────────────────────────────── */
+  const ACIL = ['stop', 'durdu', 'kayiyor', 'yanik', 'kacti'], IYI = ['kavradi', 'gaz', 'yurudu'];
+  let bip = null;                   // AudioContext; kavrama anında konuşmadan önce kısa ses (konuşma ~0,2 sn geç başlar)
+  function bipCal(hz, ms, sessiz) {
+    try {
+      bip = bip || new AudioContext(); const o = bip.createOscillator(), g = bip.createGain(), t = bip.currentTime;
+      o.frequency.value = hz; g.gain.setValueAtTime(sessiz ? 0.0011 : 0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + ms / 1000);
+      o.connect(g).connect(bip.destination); o.start(t); o.stop(t + ms / 1000);
+    } catch (_) { /* ses aygıtı yok */ }
+  }
+  const trSes = () => speechSynthesis.getVoices().find(v => /^tr/i.test(v.lang));
+  function soyle(metin) {
+    speechSynthesis.cancel();       // yeni uyarı eskisini beklemez
+    const u = new SpeechSynthesisUtterance(metin); u.lang = 'tr-TR'; u.rate = 1.15; const s = trSes(); if (s) u.voice = s;
+    speechSynthesis.speak(u);
+  }
+  function sesDurumu() { $('kalkis-ses').textContent = trSes() ? '' : 'Bu bilgisayarda Türkçe ses bulunamadı; uyarılar yanlış okunabilir.'; }
+  speechSynthesis.onvoiceschanged = sesDurumu; sesDurumu();
+  function kalkisYaz(metin, sinif) { const k = $('kalkis-durum'); k.textContent = metin; k.className = 'kalkis-durum' + (sinif ? ' ' + sinif : ''); }
+  function kalkisAdim(f) {
+    const son = id => tablo.get(id + '/0'), simdi = Date.now();
+    if (!kalkis.arac) { kalkis.arac = ARAC.aracOku(son, simdi, aracSecim).arac; if (!kalkis.arac) return; if (!kalkis.arac.kalkis) return kalkisKapat('Bu araçta kalkış yardımcısı tanımlı değil'); kalkisYaz('Debriyaja bas, birinci vitese tak'); }
+    if (f.ext || f.id !== kalkis.arac.kalkis.tetik) return;
+    const v = ARAC.kalkisOku(kalkis.arac, id => { const s = son(id); return s && { data: s.data, alindi: s.son }; }, f.ms); kalkis.deger = v; kalkis.an = simdi;
+    const olay = kalkis.k.adim(v, f.ms, simdi - ivmeAn < 300 ? ivme : null); if (!olay) return;
+    if (olay === 'kavradi') bipCal(880, 180); else if (olay === 'stop' || olay === 'kayiyor') bipCal(300, 350);
+    soyle(KALKIS.SOZ[olay]); kalkisYaz(KALKIS.SOZ[olay], ACIL.includes(olay) ? 'acil' : IYI.includes(olay) ? 'iyi' : '');
+  }
+  function kalkisKapat(neden) { if (!kalkis) return; kalkis = null; speechSynthesis.cancel(); $('b-kalkis').textContent = 'Başlat'; kalkisYaz(neden || 'Kapalı', neden ? 'acil' : ''); $('kalkis-deger').textContent = ''; }
+  $('b-kalkis').onclick = () => {
+    if (kalkis) return kalkisKapat();
+    if (!kart.bagli) return mesaj('önce bağlanın', true);
+    kalkis = { k: new KALKIS.Kalkis(duzOku()), arac: null, deger: null }; $('b-kalkis').textContent = 'Durdur'; kalkisYaz('Araç tanınıyor…');
+    bipCal(440, 20, true);          // ses aygıtı şimdi açılsın: ilk açılış ~0,2 sn sürüyor, kavrama anına kalmasın
+  };
+  /* Eğim: araç düz yerdeyken bir kez sıfırlanır; kart yerinden oynarsa yeniden gerekir. */
+  const duzOku = () => { try { return JSON.parse(localStorage.getItem('duz_v1')); } catch (_) { return null; } };
+  kart.onIvme = a => { ivme = a; ivmeAn = Date.now(); if (ivmeTopla) ivmeTopla.push(a); };
+  $('b-duz').onclick = () => {
+    if (Date.now() - ivmeAn > 500) return mesaj('kartın ivme sensörü okunamıyor', true);
+    const h = tablo.get(0x38D + '/0'); if (h && (h.data[0] || h.data[1])) return mesaj('önce aracı durdurun', true);
+    ivmeTopla = []; mesaj('ölçülüyor, kartı kıpırdatmayın…');
+    setTimeout(() => {
+      const a = ivmeTopla; ivmeTopla = null;
+      const m = [0, 1, 2].map(i => a.reduce((x, y) => x + y[i], 0) / a.length), sapma = Math.max(...a.map(x => Math.hypot(x[0] - m[0], x[1] - m[1], x[2] - m[2])));
+      if (a.length < 20 || sapma > 0.08 || !KALKIS.egimHesapla(m, m)) return mesaj('olmadı: kart sallanıyor; sabitleyip yeniden deneyin', true);
+      localStorage.setItem('duz_v1', JSON.stringify(m)); mesaj('eğim sıfırlandı');
+    }, 2000);
+  };
+  function egimYazi() { const d = duzOku(), e = d && Date.now() - ivmeAn < 500 ? KALKIS.egimHesapla(d, ivme) : null; return e ? '%' + Math.round(e.yuzde) : '—'; }
+  $('b-telefon').onclick = async () => {
+    if (!kart.bagli) return mesaj('önce bağlanın', true);
+    try {
+      const t = await kart.telefon(), k = $('telefon'); k.hidden = false;
+      k.textContent = !t ? 'Bu kartın yazılımı telefon bağlantısını desteklemiyor.' : `Wi-Fi adı : ${t.ad}\nŞifre     : ${t.sifre}\nAdres     : ${t.adres}\n${t.acik ? `bağlı telefon: ${t.bagli}` : 'Wi-Fi kapalı. Açmak için Konsol: set phone on, sonra kartı yeniden başlatın.'}`;
+    } catch (e) { mesaj(e.message, true); }
+  };
+  $('b-kalkis-ses').onclick = () => { bipCal(880, 180); soyle('Kavradı. Ayağını orada tut.'); };
+
+  $('b-ariza').onclick = async () => {
+    if (!kart.bagli) return mesaj('önce bağlanın', true);
+    if (kart._bekleyen) return mesaj('kart meşgul, birazdan yeniden deneyin', true);
+    if (!confirm('Kart araca arıza kodu sorusu gönderecek.\n\nAraç park hâlinde, el freni çekili ve kontak açık olsun; mümkünse motoru kapatın. Göstergelerde beklenmeyen bir şey görürseniz kartı OBD soketinden çekin.\n\nDevam edilsin mi?')) return;
+    const tb = $('t-ariza').querySelector('tbody'); tb.textContent = ''; $('t-ariza').hidden = true;
+    const yazDurum = t => { $('ariza-durum').textContent = t; };
+    $('b-ariza').disabled = true; yazDurum('soruluyor…');
+    try {
+      const r = await kart.arizaOku();
+      const benzersiz = r.kodlar.filter((k, i) => r.kodlar.findIndex(x => x.kod === k.kod && x.ecu === k.ecu) === i);
+      for (const k of benzersiz) {
+        const tr = tb.insertRow();
+        const h = [k.kod, ARIZA.kodAcikla(k.kod).metin, k.ecu === 0x7E8 ? 'motor beyni' : idYaz(k.ecu, false)];
+        h.forEach((t, i) => { const td = tr.insertCell(); td.textContent = t; if (i === 0) td.className = 'mono'; if (i === 1) td.style.whiteSpace = 'normal'; });
+      }
+      $('t-ariza').hidden = !benzersiz.length;
+      const saat = new Date().toLocaleTimeString('tr-TR');
+      yazDurum(r.hata ? 'okunamadı: ' + r.hata : benzersiz.length ? `${benzersiz.length} kayıtlı kod (${saat}). Kart yeniden yalnız dinliyor.` : `kayıtlı kod yok (${saat}). Kart yeniden yalnız dinliyor.`);
+      if (r.hata) mesaj('arıza kodu okunamadı: ' + r.hata, true);
+    } catch (e) { yazDurum('okunamadı: ' + e.message); } finally { $('b-ariza').disabled = false; }
+  };
   $('b-temizle').onclick = async () => { tablo.clear(); degistiOnce.clear(); rxToplam = 0; $('t-canli').querySelector('tbody').innerHTML = ''; if (kart.bagli) kart.temizle().catch(() => {}); };
   $('b-duraklat').onclick = e => { duraklat = !duraklat; e.target.textContent = duraklat ? 'Devam' : 'Duraklat'; };
   $('f-kimlik').oninput = () => tabloCiz();
@@ -145,20 +277,23 @@
 
   /* ── durum ───────────────────────────────────────────────────── */
   function durumGoster(d) {
+    if (d.kbps && durumSon && durumSon.araniyor && d.otoHiz && !d.araniyor) mesaj(`hız bulundu: ${d.kbps} kbit/s`);
     durumSon = d;
-    $('r-hiz').textContent = (d.kbps || '—') + ' kbit/s';
+    $('r-hiz').textContent = d.araniyor ? 'hız aranıyor…' : (d.kbps || '—') + ' kbit/s' + (d.otoHiz ? ' · otomatik' : '');
     $('r-mod').textContent = d.txAcik ? 'NORMAL · gönderim açık' : 'listen-only';
     $('r-mod').classList.toggle('tx', !!d.txAcik);
     $('tx-kapali').hidden = !!d.txAcik; $('tx-acik').hidden = !d.txAcik;
     const h = d.hata || {}; const hataN = (h.busErr || 0) + (h.txFailed || 0);
     $('s-hata').hidden = !hataN; $('s-hata-n').textContent = hataN;
     $('durum').textContent = [
-      `hız: ${d.kbps} kbit/s   denetleyici: ${d.twai}   mod: ${d.mod}`,
+      `hız: ${d.araniyor ? `aranıyor (şu an ${d.kbps} kbit/s deneniyor)` : d.kbps + ' kbit/s' + (d.otoHiz ? ' (otomatik)' : '')}   denetleyici: ${d.twai}   mod: ${d.mod}`,
       `alınan: ${d.rxTotal}   kimlik: ${d.distinct}/${d.capacity}   tablo taşması: ${d.dropped}   akış: ${d.stream ? 'açık' : 'kapalı'}`,
       d.hata ? `hata sayaçları: tx_err=${h.txErr} rx_err=${h.rxErr} tx_failed=${h.txFailed} rx_missed=${h.rxMissed} bus_err=${h.busErr} arb_lost=${h.arbLost}` : '',
       h.txErr >= 128 ? 'UYARI: ACK alınamıyor (transceiver / kablo / hız)' : '',
     ].filter(Boolean).join('\n');
-    if (d.kbps) $('hiz-sec').value = String(d.kbps);
+    // Yalnız kartın ayarı değişince: düzenli yenileme kullanıcının seçimini geri almasın.
+    const secim = d.otoHiz ? 'auto' : String(d.kbps || '');
+    if (d.kbps && secim !== hizSecSon) { $('hiz-sec').value = secim; hizSecSon = secim; }
   }
   $('b-durum').onclick = async () => { try { durumGoster(await kart.durum()); } catch (e) { mesaj(e.message, true); } };
   $('b-reboot').onclick = async () => { mesaj('kart yeniden başlatılıyor, 30 sn…'); await kart.yenidenBaslat(); try { durumGoster(await kart.hazirBekle()); await kart.akis(true); mesaj('kart hazır'); } catch (e) { mesaj(e.message, true); } };
@@ -177,7 +312,16 @@
   };
   $('b-hiz').onclick = async () => {
     if (!kart.bagli) return mesaj('önce bağlanın', true);
-    const k = +$('hiz-sec').value;
+    const secim = $('hiz-sec').value;
+    if (secim === 'auto') {
+      try {
+        const s = await kart.hizAyarla('auto');
+        if (!s.some(x => x.includes('OK:'))) return mesaj('bu kartın yazılımı otomatik hızı desteklemiyor; Hızı bul kullanın', true);
+        mesaj('otomatik hız açık'); durumGoster(await kart.durum());
+      } catch (e) { mesaj(e.message, true); }
+      return;
+    }
+    const k = +secim;
     await kart.hizAyarla(k); mesaj(`${k} kbit/s yazıldı, kart yeniden başlıyor…`);
     await kart.yenidenBaslat();
     try { durumGoster(await kart.hazirBekle()); await kart.akis(true); mesaj('kart hazır'); } catch (e) { mesaj(e.message, true); }
@@ -193,7 +337,12 @@
     if (hata) mesaj(hata.replace('[cmd] ERR: ', ''), true); else { mesaj('gönderim açık'); }
     durumGoster(await kart.durum());
   };
-  $('b-tx-kapat').onclick = async () => { tekrarDurdur(); await kart.txKapat(); durumGoster(await kart.durum()); mesaj('gönderim kapatıldı, listen-only'); };
+  $('b-tx-kapat').onclick = async () => {
+    tekrarDurdur();
+    try { await kart.txKapat(); } catch (e) { return mesaj('GÖNDERİM KAPATILAMADI: ' + e.message, true); }
+    durumGoster({ ...durumSon, mod: 'LISTEN-ONLY', txAcik: false });   // onay geldi; başka komut sürüyorsa durum sorgusu beklemez
+    mesaj('gönderim kapatıldı, listen-only');
+  };
 
   const sel = $('obd-pid');
   for (const p of OBD.PIDLER) { const o = document.createElement('option'); o.value = p.pid; o.textContent = `${hex2(p.pid)}  ${p.ad}${p.birim ? ' (' + p.birim + ')' : ''}`; sel.appendChild(o); }
@@ -265,5 +414,12 @@
 
   API.bilgi().then(b => { $('surum').textContent = 'v' + b.surum; });
   if (API.platform === 'web') window.__can = { kart, tablo };   // tarayıcıda geliştirme: sahte satır beslemek için
-  window.addEventListener('beforeunload', () => { if (kart.bagli) kart.kapat(); });
+  // Pencere kapanırken ana süreç bekler; dönen true ise kullanıcı uyarılır.
+  API.kapanirken(() => kart.bagli ? ayir(true) : false);
+  // Sayfa yenilenirken: önce kart kilitlenir, sonra yenilenir.
+  window.addEventListener('beforeunload', e => {
+    if (!kart.bagli) return;
+    e.preventDefault();
+    ayir(true).finally(() => location.reload());
+  });
 })();

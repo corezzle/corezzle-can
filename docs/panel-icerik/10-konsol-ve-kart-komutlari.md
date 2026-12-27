@@ -14,6 +14,8 @@ Komutu yazıp **Gönder** ya da Enter. Kartın her cevap satırı `[cmd]` ile ba
 | `can stream on` / `off` | Her mesajı anında satır olarak akıt (Canlı ve Akış bunu dinler) |
 | `can scan [sn]` | Hız tarama: 500/250/125/1000, her biri `sn` saniye, listen-only; bulunan kalıcı yazılır |
 | `set can bitrate <kbps>` | Hızı elle ayarla (125/250/500/1000), kalıcı; yeniden başlatma ister |
+| `set can bitrate auto` | Kart hızı kendisi bulur (yalnız NarRTOS Drive) |
+| `can dtc` | Kayıtlı arıza kodlarını okur: araca tek soru gönderir, dinlemeye döner (yalnız NarRTOS Drive; araç dururken) |
 | `set can tx on` / `off` / `force` | Gönderimi aç (NORMAL) / kapat (LISTEN-ONLY) / doğrulamasız aç (masa testi) |
 | `can obd <pid> [mod]` | OBD-II isteği 0x7DF; cevaplar `cevap 0x000007E8,…` satırlarıyla, sonunda `OK: obd bitti (N cevap)` |
 | `can send 0xID,b0,…,b7` | Tek ham mesaj |

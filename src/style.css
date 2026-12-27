@@ -83,3 +83,17 @@ td .b.d { background:var(--degisti); }
 /* güvenlik ve sorumluluk şeridi: ilk açılışta görünür, "Okudum, anladım" ile kapanır (localStorage) */
 .sorumluluk { display:flex; gap:14px; align-items:center; padding:10px 18px; background:var(--uyari-zemin); color:var(--uyari); border-bottom:1px solid var(--uyari-cizgi); font-size:13px; line-height:1.5; }
 .sorumluluk button { flex:none; border-color:var(--uyari-cizgi); color:var(--uyari); background:transparent; }
+
+/* Araç sekmesi */
+.gosterge { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px; margin-bottom:12px; }
+.gosterge .kart { margin:0; }
+.gosterge small { color:var(--ink2); font-size:13px; }
+.gosterge .deger { font-size:34px; font-weight:700; line-height:1.25; font-variant-numeric:tabular-nums; }
+.gosterge .deger span { font-size:15px; font-weight:400; color:var(--ink2); }
+.gosterge .aktif { background:var(--uyari-zemin); border-color:var(--uyari); }
+.gosterge .aktif .deger { color:var(--uyari); }
+
+/* Kalkış yardımcısı */
+.kalkis-durum { font-size:34px; font-weight:700; line-height:1.25; padding:22px 18px; margin:10px 0; border-radius:12px; background:var(--kart2); border:1px solid var(--cizgi); min-height:88px; }
+.kalkis-durum.iyi { background:var(--iyi-zemin); color:var(--iyi); border-color:var(--iyi); }
+.kalkis-durum.acil { background:var(--uyari-zemin); color:var(--uyari); border-color:var(--uyari); }

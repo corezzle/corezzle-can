@@ -166,7 +166,9 @@ Kart açılışta kalıcı bellekteki hızı kullanır (ilk kez 250 kbit/s). Ara
 
 {gorsel('ekran-ayarlar-hiz.png', 'Ayarlar sekmesi: Hızı bul sonucu ve kart durumu', 'Hızı bul sonucu: yalnız 500 kbit/s’te mesaj sayıldı. Sağda kartın kendi durum satırı.')}
 
-**Elle:** hızı biliyorsanız listeden seçip **Ayarla ve yeniden başlat** deyin. Kart yeniden başlar (yine ~30 sn) ve yeni hızla açılır.
+**Elle:** hızı biliyorsanız listeden seçip **Ayarla** deyin. Kart yeniden başlar (yine ~30 sn) ve yeni hızla açılır.
+
+**Sürekli otomatik:** listeden **Otomatik** seçip **Ayarla** deyin. Kart hızı kendisi bulur, başka araca takınca yeniden arar; bulunan hız üstte “500 kbit/s · otomatik” gibi görünür. Yalnız dinleyerek çalışır. NarRTOS Drive yazılımı gerekir; desteklemeyen kartta uygulama uyarır.
 
 {UYARI('Tarama sırasında gönderim kapalıdır','Yanlış hızda tek bir mesaj bile göndermek hattı bozar; bu yüzden tarama yalnız dinler. Bulunan hızda da gönderim kendiliğinden açılmaz; Gönder sekmesinden sizin açmanız gerekir.')}
 
@@ -208,7 +210,23 @@ D['07-canli-ve-akis'] = f"""**Kısaca:** Canlı, kimlik başına "şu an ne duru
 - **Baytları ondalık göster:** onaltılık yerine 0–255. Bir baytın ne olduğunu tahmin ederken (örneğin 0x1C = 28 km/sa) işe yarar.
 - **Duraklat:** tabloyu dondurur, arkada sayım sürer. **Tabloyu temizle:** sayaçları sıfırlar.
 
-{NOT('Bir sinyali bulma yöntemi','Gaza basıp bırakın: Canlı’da sarı yanan baytlar motor devriyle ilgili olanlardır. Fren pedalına basın: tek bir bayt değişiyorsa o bir bit sinyalidir. Bu işin standart yolu budur; kimlik tabloları üreticiye özel olduğu için uygulama bunu sizin yerinize yapamaz.')}
+{NOT('Bir sinyali bulma yöntemi','Gaza basıp bırakın: Canlı’da sarı yanan baytlar motor devriyle ilgili olanlardır. Fren pedalına basın: tek bir bayt değişiyorsa o bir bit sinyalidir. Bu işin standart yolu budur; kimlik tabloları üreticiye özel olduğu için uygulama bunu yalnız tanıdığı araçta (Araç sekmesi) sizin yerinize yapar.')}
+
+## Araç
+
+Araç sekmesi, tanınan aracın mesajlarını adıyla gösterir: hız, motor devri, vites (1-6 yalnız giderken; araç hesaplar), debriyaj, fren, sinyaller, sürücü kapısı ve kemeri, el freni, kısa farlar, motor arıza ışığı, motor suyu sıcaklığı, yakıt, akü gerilimi ve doluluğu, kilometre ve dış sıcaklık. Göstergeler yalnız dinleyerek çalışır.
+
+**Arıza kodlarını oku** düğmesi ise araca soru gönderir: kart birkaç saniyeliğine gönderime geçer, standart OBD-II sorusunu (servis 03, kayıtlı kodlar) sorar ve yalnız dinlemeye döner. Kod silmez. Hat hızı doğrulanmadıysa, araç tanınmadıysa, hareket ediyorsa ya da el freni çekili değilse kart soruyu göndermez; hatta tek bir hata görürse hemen çekilir. NarRTOS Drive yazılımı gerekir.
+
+Araç, hatta yayınlanan üretici kodundan tanınır ya da listeden elle seçilir. Seçilen araç bağlı araca uymuyorsa değer gösterilmez. Şu an yalnız **Peugeot 208 (2013)** tanımlı; bir araçta denenerek bulundu ve açık PSA-RE listesiyle karşılaştırıldı. Başka bir Peugeot modelinde bazı değerler yanlış olabilir. Tanınmayan araçta değer gösterilmez, ham veri Canlı sekmesindedir. Mesajı 3 saniyeden uzun süre gelmeyen değer “—” olur.
+
+## Kalkış
+
+Kalkış sekmesi, debriyajın kavradığı anı motorun devrinden ve torkundan anlar ve sesle söyler: “Kavradı, ayağını orada tut”, “Biraz gaz ver”, “Şimdi el frenini indir”. Araç kayarsa “Frene bas!” der. Kartın ivme sensörü varsa yokuşun eğimini ölçer; bunun için kart araca sabitlenir ve düz yerde bir kez sıfırlanır.
+
+Telefondan da kullanılır: kart kendi Wi-Fi'sini yayınlar, telefon tarayıcıdan `http://192.168.4.1` adresini açar. Şifre bu sekmede görünür. NarRTOS Drive yazılımı ve tanınan bir araç (şu an Peugeot) gerekir.
+
+Alıştırma içindir: boş ve düz bir alanda, yanınızda deneyimli bir sürücüyle başlayın, trafikte kullanmayın. El freninin ne zaman ineceği hesapla bulunur, yokuşta henüz denenmemiştir.
 
 ## Akış
 
@@ -315,6 +333,8 @@ Komutu yazıp **Gönder** ya da Enter. Kartın her cevap satırı `[cmd]` ile ba
 | `can stream on` / `off` | Her mesajı anında satır olarak akıt (Canlı ve Akış bunu dinler) |
 | `can scan [sn]` | Hız tarama: 500/250/125/1000, her biri `sn` saniye, listen-only; bulunan kalıcı yazılır |
 | `set can bitrate <kbps>` | Hızı elle ayarla (125/250/500/1000), kalıcı; yeniden başlatma ister |
+| `set can bitrate auto` | Kart hızı kendisi bulur (yalnız NarRTOS Drive) |
+| `can dtc` | Kayıtlı arıza kodlarını okur: araca tek soru gönderir, dinlemeye döner (yalnız NarRTOS Drive; araç dururken) |
 | `set can tx on` / `off` / `force` | Gönderimi aç (NORMAL) / kapat (LISTEN-ONLY) / doğrulamasız aç (masa testi) |
 | `can obd <pid> [mod]` | OBD-II isteği 0x7DF; cevaplar `cevap 0x000007E8,…` satırlarıyla, sonunda `OK: obd bitti (N cevap)` |
 | `can send 0xID,b0,…,b7` | Tek ham mesaj |
@@ -360,7 +380,7 @@ Sahte kart gerçek NAR yazılımının komut cevaplarını birebir biçimde üre
 | Özellik | Sahte kartta |
 |---|---|
 | Açılış hızı | 250 kbit/s (gerçek kartın fabrika değeri gibi); sahte araç 500'de konuşur, bu yüzden tablo önce boştur ve **Hızı bul** gerekir |
-| Hat trafiği | 500 kbit/s'te 0x208 ve 0x348 saniyede 20 kez (devir ve hız baytları değişir), 0x2F5 ve 0x432 daha seyrek, bir de 29 bit 0x18FEF100 |
+| Hat trafiği | 500 kbit/s'te 0x208 ve 0x348 saniyede 20 kez (devir ve hız baytları değişir), 0x2F5 ve 0x432 daha seyrek, bir de 29 bit 0x18FEF100. Araç sekmesi için Peugeot'nunkilere benzer hız, fren, sinyal ve kilometre mesajları da yayınlanır |
 | Hız tarama | 500'de ~45 mesaj/sn sayar, diğer hızlarda 0 ve "hata var" |
 | Gönderim kilidi | Mesaj görülmeden `tx on` reddedilir; yanlış hızda gönderim denenirse hata sayaçları fırlar (gerçek karttaki gibi) |
 | OBD | 0x7E8'den cevap verir: devir, hız, sıcaklık ve diğer PID'ler; yanlış hızda "cevap yok" |
@@ -398,6 +418,9 @@ src/preload.js    ekran ↔ ana süreç köprüsü
 src/board.js      kartla konuşma: satır ayrıştırma, komutlar, akış
 src/fake-board.js demo modu: kartı taklit eden sahte port
 src/obd.js        OBD-II PID tablosu ve cevap çözümü
+src/arac.js       Araç sekmesi: bilinen araçların sinyal tanımları
+src/ariza.js      arıza kodu açıklamaları
+src/kalkis.js     kalkış yardımcısı: kavrama, yokuş ve geri kayma kuralları
 src/app.js        arayüz mantığı
 src/index.html    arayüz
 src/style.css     görünüm
@@ -410,11 +433,12 @@ Kartla konuşma tarayıcıların **Web Serial** arayüzüyle yapılır; Electron
 
 ## Testler
 
-`npm test` donanımsız çalışır: akış satırı ayrıştırma, `get can` çözümü, hız tarama çıktısı, OBD cevap çözümü (devir, hız, sıcaklık, olumsuz cevap), komutun ara bildirimde değil son `OK` ile bitmesi. On test.
+`npm test` donanımsız çalışır: akış satırı ayrıştırma, `get can` çözümü, hız tarama çıktısı, OBD cevap çözümü (devir, hız, sıcaklık, olumsuz cevap), komutun ara bildirimde değil son `OK` ile bitmesi, gönderimin her durumda (başka komut sürerken, ayrılırken) kapanması, otomatik hız, araç göstergesi, arıza kodları ve kalkış yardımcısı (gerçek kavrama kaydıyla). Otuz test.
 
 ## Geliştirme notları
 
 - Yeni bir OBD PID eklemek: `obd.js` içindeki listeye bir satır (PID, ad, birim, çözüm fonksiyonu).
+- Yeni bir araç eklemek: `arac.js` içindeki `ARACLAR` listesine bir kayıt (tanıma mesajı ve sinyaller); yalnız araçta doğrulanan sinyaller eklenir.
 - Kart komutlarının biçimi değişirse `board.js` içindeki çözücüler ve `fake-board.js` birlikte güncellenir; testler ikisini de sınar.
 - Uygulama kart yazılımına yalnız bu belgede listelenen komutları gönderir; kart tarafı NarRTOS Wear deposundadır.
 

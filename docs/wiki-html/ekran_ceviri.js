@@ -29,10 +29,19 @@
     // ayarlar
     'Hat hızı': 'Bitrate', 'Hız bilinmiyorsa': 'If the bitrate is unknown:', 'Hızı bul': 'Find bitrate',
     ': kart 500/250/125/1000 kbit/s\'i sırayla, hatta görünmeden dinler; frame gelen hızı seçip kalıcı kaydeder (~20 sn).': ' the board listens at 500/250/125/1000 kbit/s in turn, invisible on the bus; it picks the bitrate with traffic and stores it permanently (~20 s).',
-    'Elle:': 'Manual:', 'Ayarla ve yeniden başlat': 'Set and reboot', 'Kart durumu': 'Board status', 'Yenile': 'Refresh', 'Kartı yeniden başlat': 'Reboot board', 'Bağlantı notları': 'Wiring notes',
+    'Hız:': 'Bitrate:', 'Otomatik': 'Automatic', 'Ayarla': 'Set', 'Kart durumu': 'Board status', 'Yenile': 'Refresh', 'Kartı yeniden başlat': 'Reboot board', 'Bağlantı notları': 'Wiring notes',
     'Kart ↔ transceiver: 3,3 V, GND, TXD → GPIO4, RXD → GPIO6. Transceiver ↔ araç: CANH (OBD pin 6), CANL (OBD pin 14), GND (OBD pin 4/5).': 'Board ↔ transceiver: 3.3 V, GND, TXD → GPIO4, RXD → GPIO6. Transceiver ↔ vehicle: CANH (OBD pin 6), CANL (OBD pin 14), GND (OBD pin 4/5).',
     'Hiç frame gelmiyorsa en sık sebep CANH/CANL\'nin ters olması ya da GND\'nin bağlanmamasıdır.': 'If no frames arrive at all, the most common causes are swapped CANH/CANL or a missing GND.',
     'Her açılışta kart listen-only başlar; gönderim yalnız bu uygulamadan ve oturumluk açılır.': 'The board starts in listen-only on every boot; transmit is enabled only from this app and only for the session.',
+    // kalkış
+    'Kalkış': 'Hill start', 'Kalkış yardımcısı': 'Hill-start assistant', 'Başlat': 'Start', 'Durdur': 'Stop', 'Sesi dene': 'Test voice', 'Araç düz yerde: eğimi sıfırla': 'Car on level ground: zero the slope', 'Telefondan kullan': 'Use from a phone', 'Wi-Fi bilgisini göster': 'Show Wi-Fi details', 'Önce bunu okuyun': 'Read this first',
+    // araç
+    'Araç': 'Vehicle', 'Araç:': 'Vehicle:', 'Otomatik tanı': 'Detect automatically', 'Listede yalnız denenmiş araçlar var.': 'Only tested cars are listed.', 'Fren': 'Brake', 'Vites': 'Gear', 'boş': 'neutral', 'geri': 'reverse', 'Debriyaj': 'Clutch', 'Sol sinyal': 'Left turn signal', 'Sağ sinyal': 'Right turn signal', 'Sürücü kapısı': 'Driver door', 'El freni': 'Parking brake', 'Motor arıza ışığı': 'Engine warning light', 'Kilometre': 'Odometer', 'Kısa farlar': 'Low beams', 'Sürücü kemeri': 'Driver seat belt', 'takılı': 'fastened', 'takılı değil': 'not fastened', 'Motor suyu': 'Coolant', 'Akü gerilimi': 'Battery voltage', 'Akü doluluğu': 'Battery charge', 'Dış sıcaklık': 'Outside temperature',
+    'basılı': 'pressed', 'serbest': 'released', 'açık': 'on', 'kapalı': 'off', 'çekili': 'applied', 'bırakılmış': 'released', 'yanıyor': 'on', 'sönük': 'off',
+    'Yakıt': 'Fuel', 'litre': 'litres', 'Arıza kodları': 'Fault codes', 'Arıza kodlarını oku': 'Read fault codes', 'Kod': 'Code', 'Anlamı': 'Meaning', 'Bildiren': 'Reported by', 'motor beyni': 'engine ECU',
+    'Peugeot olarak tanındı, Peugeot 208 (2013) tanımları kullanılıyor. Tanımlar tek bir araçta bulundu; başka modelde yanlış olabilir, aracın kendi göstergesinin yerini tutmaz.': 'Recognised as Peugeot, using the Peugeot 208 (2013) definitions. The definitions were found on a single car; they may be wrong on another model and do not replace the car\'s own instruments.',
+    'Bu aracın mesajları henüz tanımlı değil. Ham veriyi Canlı sekmesinde görebilirsiniz.': 'This car\'s messages are not defined yet. The raw data is in the Live tab.',
+    'Araçtan veri gelmiyor. Karta bağlanın ve kontağı açın.': 'No data from the car. Connect the board and switch the ignition on.',
     // alt çubuk mesajları
     'demo: sahte hat 500 kbit/s, kart 250 ile başlar; Ayarlar → Hızı bul ile deneyin': 'demo: fake bus at 500 kbit/s, board starts at 250; try Settings → Find bitrate',
     'frame gelmiyor: kontak açık mı? Hız doğru mu? Ayarlar → Hızı bul': 'no frames: ignition on? Bitrate right? Settings → Find bitrate',

@@ -18,7 +18,9 @@ At boot the board uses the bitrate from its persistent memory (250 kbit/s the fi
 
 <div style="font-size:12.5px;color:inherit;opacity:.72;text-align:center;margin:-6px 0 14px"><em>Find bitrate result: messages counted only at 500 kbit/s. On the right, the board’s own status line.</em></div>
 
-**Manual:** if you know the rate, pick it from the list and click **Set and reboot**. The board reboots (again ~30 s) and comes up at the new rate.
+**Manual:** if you know the rate, pick it from the list and click **Set**. The board reboots (again ~30 s) and comes up at the new rate.
+
+**Always automatic:** pick **Automatic** from the list and click **Set**. The board finds the rate itself and searches again when moved to another car; the detected rate appears at the top as “500 kbit/s · automatic”. It only listens. Requires the NarRTOS Drive firmware; the app warns if the board does not support it.
 
 <div style="border-left:4px solid #D9922F;background:rgba(217,146,47,.12);border-radius:0 10px 10px 0;padding:14px 18px;margin:18px 0"><div style="font-weight:800;margin-bottom:6px;color:inherit">Transmission is off during the scan</div><div style="line-height:1.6;color:inherit">Even a single message at the wrong bitrate disturbs the bus, so the scan only listens. Transmission does not switch on by itself at the detected rate either; you enable it from the Send tab.</div></div>
 

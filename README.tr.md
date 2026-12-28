@@ -2,6 +2,10 @@
 
 [English](README.md) | **Türkçe**
 
+<p align="center">
+  <img src="docs/vehicle-tab.jpg" alt="Corezzle CAN'in Araç sekmesi, araçta canlı veri okurken" width="720">
+</p>
+
 > 📖 NAR kartı üzerinden aracın CAN hattını **canlı dinleyen, kaydeden, frame gönderen ve OBD-II sorgulayan**
 > masaüstü uygulaması (macOS, Windows, Linux). Kart tarafı açık kaynak
 > [NarRTOS Wear](https://github.com/corezzle/NarRTOS-Wear) firmware'idir (`nar_esp32s3` derlemesi).

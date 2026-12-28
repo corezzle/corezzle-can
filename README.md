@@ -2,6 +2,10 @@
 
 **English** | [Türkçe](README.tr.md)
 
+<p align="center">
+  <img src="docs/vehicle-tab.jpg" alt="Corezzle CAN's Vehicle tab reading live data in a car" width="720">
+</p>
+
 > 📖 A desktop application (macOS, Windows, Linux) that **listens live to a vehicle's CAN bus, records it, sends frames
 > and runs OBD-II queries** through a NAR board. The board side is the open-source
 > [NarRTOS Wear](https://github.com/corezzle/NarRTOS-Wear) firmware (`nar_esp32s3` build).

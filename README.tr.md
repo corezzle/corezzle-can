@@ -39,7 +39,13 @@ Emin olmadığınız bir araçta önce Demo ile çalışın. Uygulama bu metni i
 ## Donanım
 
 - NAR kartı (ESP32-S3) + 3,3 V CAN alıcı-verici (SN65HVD230, TJA1051T/3 vb.). 5 V çipler (TJA1050, MCP2551) uygun değildir.
-- Kart ↔ alıcı-verici: 3,3 V, GND, **TXD → GPIO4**, **RXD → GPIO6**. Alıcı-vericide RS/STBY pini varsa GND'ye.
+- Kart ↔ alıcı-verici: 3,3 V, GND, **TXD → GPIO4**, RXD ise karttaki yazılıma göre. Alıcı-vericide RS/STBY pini varsa GND'ye.
+
+  | Kart yazılımı | TXD | RXD |
+  |---|---|---|
+  | NarRTOS Wear, `nar_esp32s3` derlemesi | GPIO4 | **GPIO6** |
+  | NarRTOS Drive, `esp32s3_drive_nar` derlemesi | GPIO4 | **GPIO5** |
+
 - Alıcı-verici ↔ araç (OBD-II soketi): **CANH → pin 6**, **CANL → pin 14**, **GND → pin 4/5**. Alıcı-verici modülündeki 120 Ω sonlandırma devre dışı olmalı.
 - Frame gelmiyorsa en sık sebep CANH/CANL'nin ters olması ya da GND'nin bağlanmamasıdır. Binek araçlarda hız çoğunlukla 500 kbit/s, kamyon/J1939'da 250.
 

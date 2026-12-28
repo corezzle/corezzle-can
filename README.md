@@ -45,7 +45,13 @@ keeps it in the Settings tab.
 ## Hardware
 
 - NAR board (ESP32-S3) + 3.3 V CAN transceiver (SN65HVD230, TJA1051T/3, etc.). 5 V chips (TJA1050, MCP2551) are not suitable.
-- Board ↔ transceiver: 3.3 V, GND, **TXD → GPIO4**, **RXD → GPIO6**. If the transceiver has an RS/STBY pin, tie it to GND.
+- Board ↔ transceiver: 3.3 V, GND, **TXD → GPIO4**, and RXD depending on the board firmware. If the transceiver has an RS/STBY pin, tie it to GND.
+
+  | Board firmware | TXD | RXD |
+  |---|---|---|
+  | NarRTOS Wear, `nar_esp32s3` build | GPIO4 | **GPIO6** |
+  | NarRTOS Drive, `esp32s3_drive_nar` build | GPIO4 | **GPIO5** |
+
 - Transceiver ↔ vehicle (OBD-II socket): **CANH → pin 6**, **CANL → pin 14**, **GND → pin 4/5**. The 120 Ω termination on the transceiver module must be disabled.
 - If no frames arrive, the most common causes are CANH/CANL swapped or GND not connected. Passenger cars mostly use 500 kbit/s, trucks/J1939 use 250.
 

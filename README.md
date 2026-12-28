@@ -1,59 +1,61 @@
 # Corezzle CAN
 
-> 📖 NAR kartı üzerinden aracın CAN hattını **canlı dinleyen, kaydeden, frame gönderen ve OBD-II sorgulayan**
-> masaüstü uygulaması (macOS, Windows, Linux). Kart tarafı açık kaynak
-> [NarRTOS Wear](https://github.com/corezzle/NarRTOS-Wear) firmware'idir (`nar_esp32s3` derlemesi).
+**English** | [Türkçe](README.tr.md)
 
-*Corezzle CAN is a desktop tool (Electron) that turns a NAR board with a CAN transceiver into a live CAN bus
+> 📖 A desktop application (macOS, Windows, Linux) that **listens live to a vehicle's CAN bus, records it, sends frames
+> and runs OBD-II queries** through a NAR board. The board side is the open-source
+> [NarRTOS Wear](https://github.com/corezzle/NarRTOS-Wear) firmware (`nar_esp32s3` build).
+
+Corezzle CAN is a desktop tool (Electron) that turns a NAR board with a CAN transceiver into a live CAN bus
 monitor: per-ID live table, raw stream, CSV recording, automatic bitrate detection, raw frame transmit and OBD-II
-queries with decoded values. The board stays in listen-only mode until you explicitly enable transmission.*
+queries with decoded values. The board stays in listen-only mode until you explicitly enable transmission.
 
-## Güvenlik ve sorumluluk
+## Where to buy
 
-Kart, araca bağlıyken varsayılan olarak yalnız dinleme kipinde çalışacak biçimde tasarlanmıştır; bu kipte hatta sinyal göndermemesi amaçlanır.
-Yine de aracın elektronik sistemine takılan her cihaz bir risk taşır. Denemeleri yalnız **park hâlindeki, el freni çekili** bir araçta yapın;
-araç hareket hâlindeyken kartı bağlamayın, bağlantıyı değiştirmeyin ve bilgisayarla ilgilenmeyin. Uygulama ve kart kullanıcının kendi
-sorumluluğunda kullanılır; Corezzle Electronics araçta oluşabilecek arıza, hasar, veri kaybı ya da garanti kaybından sorumlu tutulamaz.
-Emin olmadığınız bir araçta önce Demo ile çalışın. Uygulama bu metni ilk açılışta gösterir ve Ayarlar sekmesinde her zaman tutar.
+Boards and kits are available at the **[Corezzle Shop](https://shop.corezzle.com)**.
 
-*Safety and responsibility: when connected to a vehicle the board is designed to run in listen-only mode by default; in this mode it is
-intended not to send any signal onto the bus. Even so, any device attached to a vehicle's electronics carries a risk. Only experiment in a
-vehicle that is parked with the handbrake on; never connect the board, change the wiring or handle the computer while the vehicle is moving.
-The app and the board are used at the user's own responsibility; Corezzle Electronics cannot be held liable for any fault, damage, data loss
-or loss of warranty on the vehicle. If you are unsure about a vehicle, work with the Demo first.*
+## Safety and responsibility
 
-## Ne yapar
+When connected to a vehicle, the board is designed to run in listen-only mode by default; in this mode it is
+intended not to send any signal onto the bus. Even so, any device attached to a vehicle's electronics carries a risk.
+Only experiment in a vehicle that is **parked with the handbrake on**; never connect the board, change the wiring or
+handle the computer while the vehicle is moving. The app and the board are used at the user's own responsibility;
+Corezzle Electronics cannot be held liable for any fault, damage, data loss or loss of warranty on the vehicle.
+If you are unsure about a vehicle, work with the Demo first. The app shows this text on first launch and always
+keeps it in the Settings tab.
 
-| Sekme | İşlev |
+## What it does
+
+| Tab | Function |
 |---|---|
-| **Canlı** | Kimlik başına son frame; değişen baytlar vurgulu; sayı, saniyedeki frame, son görülme; kimlik süzme |
-| **Akış** | Ham satır akışı (son 2000 satır), duraklat, süz |
-| **Gönder** | Gönderimi aç/kapat (güvenlik kilidi), OBD-II hazır sorgular (devir, hız, sıcaklık, yakıt…) ve çözümlü cevap, ham frame gönderme, tekrarlı gönderim |
-| **Kayıt** | Oturumu belleğe al, CSV olarak kaydet (`zaman_ms,kimlik,ext,dlc,b0..b7`) |
-| **Ayarlar** | Hat hızını otomatik bul (500/250/125/1000, hatta görünmeden), elle hız, kart durumu ve hata sayaçları |
-| **Konsol** | Karta serbest komut (`help`, `can dump 20` …) |
+| **Live** | Last frame per ID; changed bytes highlighted; count, frames per second, last seen; ID filter |
+| **Stream** | Raw line stream (last 2000 lines), pause, filter |
+| **Send** | Enable/disable transmission (safety lock), ready-made OBD-II queries (rpm, speed, temperature, fuel…) with decoded answers, raw frame transmit, repeated transmit |
+| **Record** | Keep the session in memory, save as CSV (`zaman_ms,kimlik,ext,dlc,b0..b7`) |
+| **Settings** | Find the bus speed automatically (500/250/125/1000, without appearing on the bus), manual speed, board status and error counters |
+| **Console** | Free commands to the board (`help`, `can dump 20` …) |
 
-## Güvenlik modeli
+## Safety model
 
-- Kart her açılışta **listen-only** başlar: ACK vermez, hata frame'i üretmez, araç hattı kartı hissetmez. Dinleme ve hız bulma bu moddadır.
-- Gönderim yalnız uygulamadan, o oturum için açılır ve ancak hat hızı doğrulanmışsa (pasif dinlemede frame görülmüşse) kabul edilir.
-- Gönderilen frame onaylanmazsa (TEC 128) kart gönderimi kendisi kapatıp listen-only'ye döner.
-- Yanlış hızda ya da ters CANH/CANL ile gönderim araç hattını bozabilir (göstergeler sönebilir). Araçta yalnız doğrulanmış hızda ve standart OBD-II sorgularıyla gönderim yapın.
+- The board always starts in **listen-only** mode: it does not ACK and does not produce error frames; the vehicle bus does not notice the board. Listening and speed detection happen in this mode.
+- Transmission is enabled only from the app, for that session, and is accepted only if the bus speed has been verified (frames were seen while listening passively).
+- If a transmitted frame is not acknowledged (TEC 128), the board turns transmission off by itself and returns to listen-only.
+- Transmitting at the wrong speed or with CANH/CANL swapped can disrupt the vehicle bus (gauges may go dark). In a vehicle, only transmit at a verified speed and with standard OBD-II queries.
 
-## Donanım
+## Hardware
 
-- NAR kartı (ESP32-S3) + 3,3 V CAN alıcı-verici (SN65HVD230, TJA1051T/3 vb.). 5 V çipler (TJA1050, MCP2551) uygun değildir.
-- Kart ↔ alıcı-verici: 3,3 V, GND, **TXD → GPIO4**, **RXD → GPIO6**. Alıcı-vericide RS/STBY pini varsa GND'ye.
-- Alıcı-verici ↔ araç (OBD-II soketi): **CANH → pin 6**, **CANL → pin 14**, **GND → pin 4/5**. Alıcı-verici modülündeki 120 Ω sonlandırma devre dışı olmalı.
-- Frame gelmiyorsa en sık sebep CANH/CANL'nin ters olması ya da GND'nin bağlanmamasıdır. Binek araçlarda hız çoğunlukla 500 kbit/s, kamyon/J1939'da 250.
+- NAR board (ESP32-S3) + 3.3 V CAN transceiver (SN65HVD230, TJA1051T/3, etc.). 5 V chips (TJA1050, MCP2551) are not suitable.
+- Board ↔ transceiver: 3.3 V, GND, **TXD → GPIO4**, **RXD → GPIO6**. If the transceiver has an RS/STBY pin, tie it to GND.
+- Transceiver ↔ vehicle (OBD-II socket): **CANH → pin 6**, **CANL → pin 14**, **GND → pin 4/5**. The 120 Ω termination on the transceiver module must be disabled.
+- If no frames arrive, the most common causes are CANH/CANL swapped or GND not connected. Passenger cars mostly use 500 kbit/s, trucks/J1939 use 250.
 
-## Kurulum ve çalıştırma
+## Installation and running
 
-**Hazır paket:** [Releases](https://github.com/corezzle/corezzle-can/releases/latest) sayfasından indirin. Windows `Corezzle-CAN-Setup.exe`
-(SmartScreen uyarısında *More info → Run anyway*), macOS `Corezzle-CAN-AppleSilicon.dmg` ya da `Corezzle-CAN-Intel.dmg` (Uygulamalar'a sürükleyin; ilk açılışta sağ tık → *Aç*),
-Linux zip (açın, `corezzle-can` dosyasını çalıştırın; kullanıcı `dialout` grubunda olmalı). Adım adım anlatım: `docs/panel-icerik/04-hizli-baslangic.md`.
+**Ready-made package:** download from the [Releases](https://github.com/corezzle/corezzle-can/releases/latest) page. Windows `Corezzle-CAN-Setup.exe`
+(at the SmartScreen warning: *More info → Run anyway*), macOS `Corezzle-CAN-AppleSilicon.dmg` or `Corezzle-CAN-Intel.dmg` (drag to Applications; on first launch right-click → *Open*),
+Linux zip (extract and run the `corezzle-can` file; your user must be in the `dialout` group). Step-by-step guide: `docs/panel-icerik/en/04-quick-start.md`.
 
-**Kaynak koddan:** Node.js 18+ ve Git gerekir. Kart tarafı: NarRTOS `nar_esp32s3` derlemesi yüklü kart (`can stream` komutunu tanıyan sürüm).
+**From source:** Node.js 18+ and Git are required. Board side: a board with the NarRTOS `nar_esp32s3` build (a version that knows the `can stream` command).
 
 ```bash
 git clone https://github.com/corezzle/corezzle-can.git
@@ -62,71 +64,71 @@ npm install
 npm start
 ```
 
-Donanım yokken denemek için üstteki **Demo (sahte kart)** düğmesi: yazılım içinde kartı taklit eden bir hat açılır
-(500 kbit/s'te 208 benzeri kimlikler yayınlar, OBD sorgularına cevap verir; gerçek araç verisi değildir). Hız bulma,
-gönderim kilidi, OBD çözümü ve kayıt dahil bütün akış demoda aynı çalışır.
+To try it without hardware, use the **Demo (fake board)** button at the top: a simulated bus that imitates the board opens inside the app
+(it broadcasts 208-like IDs at 500 kbit/s and answers OBD queries; it is not real vehicle data). The whole flow, including speed detection,
+the transmit lock, OBD decoding and recording, works the same in the demo.
 
-Gerçek kart için **Karta bağlan** → listeden ESP32-S3 portunu seçin. Kart açılışı 30 saniye sürebilir; hazır olunca
-hız ve mod üstte görünür, Canlı sekmesinde frame'ler akar. Frame yoksa **Ayarlar → Hızı bul**.
+For a real board, click **Connect to board** → select the ESP32-S3 port from the list. The board can take 30 seconds to boot; when it is ready
+the speed and mode appear at the top and frames flow in the Live tab. If there are no frames: **Settings → Find speed**.
 
-Kurulum paketi üretmek için: `npm run make` (macOS dmg/zip, Windows Setup.exe, Linux zip; `out/` altına yazar; paket, üretildiği
-işletim sistemi için çıkar). Sürüm yayımlamak için `package.json` içindeki `version` artırılır, commit edilir ve aynı numarayla
-etiket push edilir (`git tag v0.1.0 && git push github v0.1.0`); `.github/workflows/release.yml` üç platformun paketini GitHub'da
-üretip o etiketin Release'ine ekler.
+To build installers: `npm run make` (macOS dmg/zip, Windows Setup.exe, Linux zip; written under `out/`; a package is built for the
+operating system it is built on). To publish a release, increase `version` in `package.json`, commit, and push a tag with the same
+number (`git tag v0.1.0 && git push github v0.1.0`); `.github/workflows/release.yml` builds the packages for the three platforms on
+GitHub and attaches them to that tag's Release.
 
-Testler (donanımsız, protokol çözümleri): `npm test`.
+Tests (no hardware, protocol decoding): `npm test`.
 
-## Kart komutları (uygulamanın kullandığı)
+## Board commands (used by the app)
 
 ```
-get can                      durum, hız, mod, sayaçlar
-can stream on|off            her frame'i satır olarak akıt: CAN,<ms>,<0xID>,<ext>,<dlc>,<B0 B1 …>
-can scan [sn]                hız tarama (listen-only), bulunan kalıcı yazılır
-set can bitrate <kbps>       125|250|500|1000 (kalıcı, reboot)
-set can bitrate auto         kart hızı kendisi bulur (NarRTOS Drive)
-get phone                    telefon Wi-Fi'sinin adı, şifresi, adresi (NarRTOS Drive)
-can dtc                      kayıtlı arıza kodlarını oku: tek soru gönderir, dinlemeye döner (NarRTOS Drive)
-set can tx on|off|force      gönderimi aç (NORMAL) / kapat (LISTEN-ONLY)
-can send 0xID,b0,..,b7       tek frame
-can obd <pid> [mod]          OBD-II isteği 0x7DF → cevaplar 0x7E8-0x7EF
+get can                      status, speed, mode, counters
+can stream on|off            stream every frame as a line: CAN,<ms>,<0xID>,<ext>,<dlc>,<B0 B1 …>
+can scan [s]                 speed scan (listen-only); the speed found is stored permanently
+set can bitrate <kbps>       125|250|500|1000 (permanent, reboot)
+set can bitrate auto         the board finds the speed by itself (NarRTOS Drive)
+get phone                    name, password and address of the phone Wi-Fi (NarRTOS Drive)
+can dtc                      read stored fault codes: sends a single question, returns to listening (NarRTOS Drive)
+set can tx on|off|force      enable transmission (NORMAL) / disable it (LISTEN-ONLY)
+can send 0xID,b0,..,b7       single frame
+can obd <pid> [mode]         OBD-II request 0x7DF → answers 0x7E8-0x7EF
 can dump | can stats | can clear
 ```
 
-## Dizin yapısı
+## Directory layout
 
 ```
-src/main.js       Electron ana süreç: pencere, Web Serial izni, dosya kaydetme
-src/preload.js    ekran ↔ ana süreç köprüsü
-src/board.js      kartla konuşma: satır ayrıştırma, komutlar, akış
-src/fake-board.js demo modu: kartı taklit eden sahte port
-src/obd.js        OBD-II PID tablosu ve cevap çözümü
-src/arac.js       Araç sekmesi: bilinen araçların sinyal tanımları
-src/ariza.js      arıza kodu açıklamaları
-src/kalkis.js     kalkış yardımcısı: kavrama, yokuş ve geri kayma kuralları
-src/app.js        arayüz mantığı
-src/index.html    arayüz
-src/style.css     görünüm
-test/test.js      protokol testleri (node)
+src/main.js       Electron main process: window, Web Serial permission, file saving
+src/preload.js    bridge between the page and the main process
+src/board.js      talking to the board: line parsing, commands, stream
+src/fake-board.js demo mode: a fake port that imitates the board
+src/obd.js        OBD-II PID table and answer decoding
+src/arac.js       Vehicle tab: signal definitions of known vehicles
+src/ariza.js      fault code descriptions
+src/kalkis.js     hill-start helper: clutch engagement, slope and roll-back rules
+src/app.js        UI logic
+src/index.html    UI
+src/style.css     styling
+test/test.js      protocol tests (node)
 ```
 
-## Belgeler
+## Documentation
 
-İki belge var, ikisi de TR ve EN, corezzle.com Wiki'sine bölüm bölüm girilir:
-- **Kullanım kılavuzu** (`docs/panel-kilavuz/`, 9 bölüm): hiç görmemiş biri için indirme, kurulum, Demo, kartı bağlama, hız bulma, OBD-II, kayıt, sorun giderme. Wiki'de "Corezzle CAN".
-- **Teknik belge** (`docs/panel-icerik/`, 14 bölüm): kavramlar, bağlantı şeması, güvenlik modeli, kart komutları, kaynak kod. Wiki'de "NarRTOS - CAN".
+There are two documents, both in TR and EN, entered section by section into the corezzle.com Wiki:
+- **User guide** (`docs/panel-kilavuz/`, 9 sections): for someone who has never seen it: download, installation, Demo, connecting the board, speed detection, OBD-II, recording, troubleshooting. "Corezzle CAN" in the Wiki.
+- **Technical document** (`docs/panel-icerik/`, 14 sections): concepts, wiring diagram, safety model, board commands, source code. "NarRTOS - CAN" in the Wiki.
 
-Teknik belgenin dosyaları Görseller `docs/panel-icerik/gorseller/`,
-üretim betikleri `docs/wiki-html/` (ekran görüntüleri: `ekran_al.mjs`, bağlantı şeması: `sema_uret.py`, bölüm metinleri: `bolumler_tr.py` / `bolumler_en.py`, tek dosya birleştirme: `birlestir.mjs`).
-Tamamı tek dosyada okumak için: [`docs/panel-icerik/Corezzle-CAN-Wiki.md`](docs/panel-icerik/Corezzle-CAN-Wiki.md) (ayrıca aynı adla `.html` ve `.pdf`).
+Images of the technical document are in `docs/panel-icerik/gorseller/`,
+generator scripts in `docs/wiki-html/` (screenshots: `ekran_al.mjs`, wiring diagram: `sema_uret.py`, section texts: `bolumler_tr.py` / `bolumler_en.py`, single-file merge: `birlestir.mjs`).
+To read it all in one file: [`docs/panel-icerik/Corezzle-CAN-Wiki.md`](docs/panel-icerik/Corezzle-CAN-Wiki.md) (also `.html` and `.pdf` with the same name).
 
-## Üçüncü taraf bileşenler
+## Third-party components
 
-- [PSA-RE](https://github.com/prototux/PSA-RE) (Apache-2.0): Peugeot sinyal tanımlarını karşılaştırmak için kullanıldı
+- [PSA-RE](https://github.com/prototux/PSA-RE) (Apache-2.0): used to cross-check the Peugeot signal definitions
 - [Electron](https://www.electronjs.org/) (MIT), Electron Forge (MIT)
 
-## Lisans
+## License
 
-Apache License 2.0. Ayrıntı için `LICENSE` ve `NOTICE` dosyalarına bakın.
+Apache License 2.0. See the `LICENSE` and `NOTICE` files for details.
 
 ---
 

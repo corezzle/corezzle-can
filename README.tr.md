@@ -49,7 +49,7 @@ Emin olmadığınız bir araçta önce Demo ile çalışın. Uygulama bu metni i
   |---|---|---|
   | NarRTOS Drive, `esp32s3_drive_nar` derlemesi | GPIO4 | **GPIO5** |
 
-- Alıcı-verici ↔ araç (OBD-II soketi): **CANH → pin 6**, **CANL → pin 14**, **GND → pin 4/5**. Alıcı-verici modülündeki 120 Ω sonlandırma devre dışı bırakılmamalı, açık kalmalı.
+- Alıcı-verici ↔ araç (OBD-II soketi): **CANH → pin 6**, **CANL → pin 14**, **GND → pin 4/5**.
 - Frame gelmiyorsa en sık sebep CANH/CANL'nin ters olması ya da GND'nin bağlanmamasıdır. Binek araçlarda hız çoğunlukla 500 kbit/s, kamyon/J1939'da 250.
 
 ## Kurulum ve çalıştırma

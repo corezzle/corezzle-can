@@ -53,10 +53,9 @@ keeps it in the Settings tab.
 
   | Board firmware | TXD | RXD |
   |---|---|---|
-  | NarRTOS Wear, `nar_esp32s3` build | GPIO4 | **GPIO6** |
   | NarRTOS Drive, `esp32s3_drive_nar` build | GPIO4 | **GPIO5** |
 
-- Transceiver ↔ vehicle (OBD-II socket): **CANH → pin 6**, **CANL → pin 14**, **GND → pin 4/5**. The 120 Ω termination on the transceiver module must be disabled.
+- Transceiver ↔ vehicle (OBD-II socket): **CANH → pin 6**, **CANL → pin 14**, **GND → pin 4/5**. The 120 Ω termination on the transceiver module must not be disabled; leave it enabled.
 - If no frames arrive, the most common causes are CANH/CANL swapped or GND not connected. Passenger cars mostly use 500 kbit/s, trucks/J1939 use 250.
 
 ## Installation and running

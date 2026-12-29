@@ -22,8 +22,8 @@
  <circle cx="220" cy="75" r="7" fill="#4b5560" stroke="#fff"/><text x="206" y="79" font-size="11" fill="#fff" text-anchor="end">GND</text>
  <circle cx="220" cy="105" r="7" fill="#4A7BD9"/><text x="206" y="109" font-size="11" fill="#fff" text-anchor="end">TXD</text>
  <circle cx="220" cy="135" r="7" fill="#9B5DE5"/><text x="206" y="139" font-size="11" fill="#fff" text-anchor="end">RXD</text>
- <text x="120" y="195" font-size="12" text-anchor="middle" fill="#5a6672">A 3.3 V part such as SN65HVD230 or TJA1051T/3. 120 Ω ter</text>
- <text x="120" y="212" font-size="12" text-anchor="middle" fill="#5a6672">mination off.</text>
+ <text x="120" y="195" font-size="12" text-anchor="middle" fill="#5a6672">A 3.3 V part such as SN65HVD230 or TJA1051T/3.</text>
+ <text x="120" y="212" font-size="12" text-anchor="middle" fill="#5a6672">Keep 120 Ω termination on.</text>
 </g>
 <!-- NAR kartı -->
 <g transform="translate(900,70)">

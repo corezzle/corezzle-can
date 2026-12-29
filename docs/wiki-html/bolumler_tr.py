@@ -138,7 +138,7 @@ D['05-donanim-ve-baglantilar'] = f"""**Kısaca:** araç soketinden iki tel ve to
 
 ## Alıcı-verici modülündeki ayarlar
 
-- **120 Ω sonlandırma direnci:** araç hattının iki ucunda zaten var. Modülde bir sonlandırma jumper'ı/direnci varsa **devre dışı** bırakın; üçüncü bir direnç hattı yükler.
+- **120 Ω sonlandırma direnci:** **devre dışı bırakılmamalı.** Modülde sonlandırma jumper'ı varsa takılı kalsın, direnci sökmeyin.
 - **RS / STBY pini:** varsa GND'ye çekin (yüksek hız modu). Kart yazılımı `PIN_CAN_STBY` tanımlıysa bunu kendisi yapar; NAR derlemesinde tanımlı değildir.
 - **Kablo uzunluğu:** soket ile alıcı-verici arası kısa tutulur (bir metre altı), CANH/CANL mümkünse birbirine sarılı.
 

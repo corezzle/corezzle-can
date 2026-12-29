@@ -139,7 +139,7 @@ D['05-hardware-and-wiring'] = f"""**In short:** two wires and ground from the ca
 
 ## Settings on the transceiver module
 
-- **120 Ω termination resistor:** the vehicle bus already has one at each end. If the module has a termination jumper/resistor, **disable** it; a third resistor loads the bus.
+- **120 Ω termination resistor:** **must not be disabled.** If the module has a termination jumper, leave it fitted; do not remove the resistor.
 - **RS / STBY pin:** if present, tie it to GND (high-speed mode). The board firmware does this itself when `PIN_CAN_STBY` is defined; it is not defined in the NAR build.
 - **Cable length:** keep socket-to-transceiver short (under a metre), CANH/CANL twisted if possible.
 

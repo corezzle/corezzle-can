@@ -222,7 +222,7 @@ Uygulama kendini güncellemez. Yeni sürüm çıkınca aynı indirme sayfasında
 
 ## Alıcı-verici modülündeki ayarlar
 
-- **120 Ω sonlandırma direnci:** araç hattının iki ucunda zaten var. Modülde bir sonlandırma jumper'ı/direnci varsa **devre dışı** bırakın; üçüncü bir direnç hattı yükler.
+- **120 Ω sonlandırma direnci:** **devre dışı bırakılmamalı.** Modülde sonlandırma jumper'ı varsa takılı kalsın, direnci sökmeyin.
 - **RS / STBY pini:** varsa GND'ye çekin (yüksek hız modu). Kart yazılımı `PIN_CAN_STBY` tanımlıysa bunu kendisi yapar; NAR derlemesinde tanımlı değildir.
 - **Kablo uzunluğu:** soket ile alıcı-verici arası kısa tutulur (bir metre altı), CANH/CANL mümkünse birbirine sarılı.
 
@@ -768,7 +768,7 @@ The app does not update itself. When a new version is released, download the new
 
 ## Settings on the transceiver module
 
-- **120 Ω termination resistor:** the vehicle bus already has one at each end. If the module has a termination jumper/resistor, **disable** it; a third resistor loads the bus.
+- **120 Ω termination resistor:** **must not be disabled.** If the module has a termination jumper, leave it fitted; do not remove the resistor.
 - **RS / STBY pin:** if present, tie it to GND (high-speed mode). The board firmware does this itself when `PIN_CAN_STBY` is defined; it is not defined in the NAR build.
 - **Cable length:** keep socket-to-transceiver short (under a metre), CANH/CANL twisted if possible.
 

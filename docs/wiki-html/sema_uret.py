@@ -6,11 +6,11 @@ HERE = pathlib.Path(__file__).resolve().parent
 IMG = HERE / 'assets/img'; OUT = HERE.parent / 'panel-icerik/gorseller'
 T = {
  'tr': dict(baslik='Araç → transceiver → NAR kartı', obd='OBD-II soketi (araçta)', trx='CAN transceiver (3,3 V)', kart='NAR kartı (ESP32-S3)',
-            obdnot='Direksiyonun altında, sürücü tarafında. Pin numaraları soketin üstünde yazar.', trxnot='SN65HVD230, TJA1051T/3 gibi 3,3 V çip. 120 Ω sonlandırma kapalı.',
+            obdnot='Direksiyonun altında, sürücü tarafında. Pin numaraları soketin üstünde yazar.', trxnot='SN65HVD230, TJA1051T/3 gibi 3,3 V çip. 120 Ω sonlandırma açık kalmalı.',
             kartnot='GPIO4 = TX, GPIO6 = RX. Kart listen-only başlar.', uyari='CANH ile CANL ters bağlanırsa hiç frame gelmez; GND bağlanmazsa hat kararsız olur.',
             p6='pin 6 · CANH', p14='pin 14 · CANL', p4='pin 4/5 · GND', g4='GPIO4', g6='GPIO6', v='3,3 V', gnd='GND'),
  'en': dict(baslik='Vehicle → transceiver → NAR board', obd='OBD-II socket (in the car)', trx='CAN transceiver (3.3 V)', kart='NAR board (ESP32-S3)',
-            obdnot='Under the dashboard, driver side. Pin numbers are printed on the socket.', trxnot='A 3.3 V part such as SN65HVD230 or TJA1051T/3. 120 Ω termination off.',
+            obdnot='Under the dashboard, driver side. Pin numbers are printed on the socket.', trxnot='A 3.3 V part such as SN65HVD230 or TJA1051T/3. Keep 120 Ω termination on.',
             kartnot='GPIO4 = TX, GPIO6 = RX. The board starts in listen-only mode.', uyari='CANH/CANL swapped → no frames at all; GND missing → unstable bus.',
             p6='pin 6 · CANH', p14='pin 14 · CANL', p4='pin 4/5 · GND', g4='GPIO4', g6='GPIO6', v='3.3 V', gnd='GND'),
 }
@@ -43,8 +43,8 @@ def svg(t):
  <circle cx="220" cy="75" r="7" fill="#4b5560" stroke="#fff"/><text x="206" y="79" font-size="11" fill="#fff" text-anchor="end">GND</text>
  <circle cx="220" cy="105" r="7" fill="#4A7BD9"/><text x="206" y="109" font-size="11" fill="#fff" text-anchor="end">TXD</text>
  <circle cx="220" cy="135" r="7" fill="#9B5DE5"/><text x="206" y="139" font-size="11" fill="#fff" text-anchor="end">RXD</text>
- <text x="120" y="195" font-size="12" text-anchor="middle" fill="#5a6672">{t['trxnot'][:56]}</text>
- <text x="120" y="212" font-size="12" text-anchor="middle" fill="#5a6672">{t['trxnot'][56:]}</text>
+ <text x="120" y="195" font-size="12" text-anchor="middle" fill="#5a6672">{t['trxnot'].split('. ',1)[0]}.</text>
+ <text x="120" y="212" font-size="12" text-anchor="middle" fill="#5a6672">{t['trxnot'].split('. ',1)[1]}</text>
 </g>
 <!-- NAR kartı -->
 <g transform="translate(900,70)">
